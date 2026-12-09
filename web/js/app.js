@@ -121,9 +121,8 @@ launcher.addEventListener("touchend",e=>{
  if(Math.max(Math.abs(dx),Math.abs(dy))<48)return;
  if(Math.abs(dx)>Math.abs(dy)){
    if(drawer.classList.contains("open")){if(dx<0)hideNews();return}
-   if(dx<0&&active==="home")go("widgets");
-   else if(dx>0&&active==="widgets")go("home");
-   else if(dx>0&&active==="home")showNews();
+   if(dx>0&&active==="home")go("widgets");
+   else if(dx<0&&active==="widgets")go("home");
    else if(dx<0&&active==="apps")go("widgets");
    else if(dx>0&&active==="apps")go("home");
  }else if(dy<0&&active==="home")go("apps");
