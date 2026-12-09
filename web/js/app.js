@@ -46,7 +46,6 @@
     $("date").hidden = !prefs.showDate;
     $("clock").hidden = !prefs.showClock;
     $("greeting").textContent = prefs.greeting;
-    document.querySelector(".app-name").style.fontWeight = prefs.fontWeight;
     document.querySelectorAll(".app-name").forEach(el => el.style.fontWeight = prefs.fontWeight);
     updateClock();
     renderApps();
