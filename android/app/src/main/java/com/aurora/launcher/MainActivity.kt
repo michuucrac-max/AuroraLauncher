@@ -80,6 +80,20 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
+    private fun encodeAppIcon(drawable: android.graphics.drawable.Drawable): String {
+        return try {
+            val size = 144
+            val bitmap = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+            val canvas = android.graphics.Canvas(bitmap)
+            drawable.setBounds(0, 0, size, size)
+            drawable.draw(canvas)
+            val output = java.io.ByteArrayOutputStream()
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, output)
+            bitmap.recycle()
+            "data:image/png;base64," + android.util.Base64.encodeToString(output.toByteArray(), android.util.Base64.NO_WRAP)
+        } catch (_: Exception) { "" }
+    }
+
     private inner class AuroraBridge {
         @JavascriptInterface
         fun getApps(): String {
@@ -93,6 +107,7 @@ class MainActivity : Activity() {
                     org.json.JSONObject().apply {
                         put("label", info.loadLabel(packageManager).toString())
                         put("packageName", info.activityInfo.packageName)
+                        put("icon", encodeAppIcon(info.loadIcon(packageManager)))
                     }
                 }.sortedBy { it.optString("label").lowercase() }
                 .forEach { apps.put(it) }
