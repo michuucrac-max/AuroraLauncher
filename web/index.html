@@ -16,9 +16,10 @@
 <p class="home-hint" data-i18n="gestureHint">Swipe up for apps · Swipe down for web search · Swipe right for news</p>
 </section>
 <section class="screen" id="apps-screen" data-screen="apps" aria-label="Application drawer">
-<div class="drawer-search-dock" id="drawer-search-dock"><div class="search-wrap" id="search-section"><span class="search-icon">⌕</span><input id="app-search" type="search" placeholder="Search apps" autocomplete="off"></div>
-<div class="category-strip" id="category-strip" aria-label="App categories"></div>
-<button id="drawer-search-close" class="search-close" type="button" aria-label="Close search">×</button></div><div class="screen-title"><div><p class="eyebrow" data-i18n="library">YOUR LIBRARY</p><h1 data-i18n="allApps">All apps</h1></div><span id="app-count" class="muted"></span></div><div class="drawer-content"><div id="app-grid" class="app-grid" aria-live="polite"></div><div class="scroll-rail" id="scroll-rail" aria-label="Scroll applications"><span id="scroll-thumb"></span></div></div>
+<div class="drawer-heading"><div><p class="eyebrow" data-i18n="library">YOUR LIBRARY</p><h1 data-i18n="allApps">All apps</h1></div><div class="drawer-tools"><span id="app-count" class="muted"></span><button id="drawer-search-toggle" class="drawer-search-toggle" type="button" aria-label="Search apps">⌕</button></div></div>
+<div class="drawer-search-field" id="drawer-search-field" hidden><input id="app-search" type="search" placeholder="Search apps" autocomplete="off"><button id="drawer-search-close" type="button" aria-label="Close search">×</button></div>
+<div class="drawer-content"><div id="app-grid" class="app-grid" aria-live="polite"></div><div class="scroll-rail" id="scroll-rail" aria-label="Scroll applications"><span id="scroll-thumb"></span></div></div>
+<div class="drawer-category-dock"><div class="category-strip" id="category-strip" aria-label="App categories"></div></div>
 </section>
 <section class="screen" id="news-screen" data-screen="news" aria-label="Information and news">
 <div class="screen-title"><div><p class="eyebrow" data-i18n="latest">THE LATEST</p><h1 data-i18n="discover">Discover</h1></div></div>
@@ -40,9 +41,11 @@
 </aside>
 <section class="web-search-panel" id="web-search-panel" hidden><button class="search-panel-close" id="web-search-close" type="button" aria-label="Close search">×</button><form id="web-search-form"><label for="web-search-input" data-i18n="searchWeb">Search the web</label><div class="web-search-row"><input id="web-search-input" type="search" placeholder="Search anything…"><button type="submit" aria-label="Search">↗</button></div><select id="search-engine" aria-label="Search engine"><option value="https://www.google.com/search?q=">Google</option><option value="https://www.bing.com/search?q=">Bing</option><option value="https://duckduckgo.com/?q=">DuckDuckGo</option></select></form></section>
 <nav class="page-nav" aria-label="Main navigation">
-<button class="page-tab active" data-go="home" type="button"><span>⌂</span><small data-i18n="home">Home</small></button>
 <button class="page-tab" data-go="apps" type="button"><span>▦</span><small data-i18n="drawer">Drawer</small></button>
-<button class="page-tab" data-go="news" type="button"><span>◷</span><small data-i18n="discover">Info</small></button><button class="page-tab" data-go="widgets" type="button"><span>▤</span><small data-i18n="widgets">Widgets</small></button>
+<button class="page-tab" data-go="widgets" type="button"><span>▤</span><small data-i18n="widgets">Widgets</small></button>
+<button class="page-tab active home-center-tab" data-go="home" type="button"><span>⌂</span><small data-i18n="home">Home</small></button>
+<button class="page-tab" data-go="news" type="button"><span>◷</span><small data-i18n="discover">Info</small></button>
+<button class="page-tab" data-action="web-search" type="button"><span>⌕</span><small>Search</small></button>
 </nav>
 <footer class="footer"><span>Aurora Launcher · 0.3.0</span><span id="status">Ready</span></footer>
 </main>
