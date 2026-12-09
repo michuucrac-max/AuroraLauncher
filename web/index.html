@@ -8,7 +8,7 @@
 </head>
 <body>
 <video id="wallpaper-video" class="wallpaper-video" muted playsinline loop hidden></video><main class="launcher" id="launcher">
-<header class="topbar"><span class="brand">aurora</span><div class="topbar-actions"><button class="icon-button" id="news-open" aria-label="News">◷</button><button class="icon-button" id="refresh-button" aria-label="Refresh apps">↻</button><button class="icon-button settings-trigger" id="settings-open" aria-label="Aurora Config">⚙</button></div></header>
+<header class="topbar"><span class="brand">aurora</span><div class="topbar-actions"><button class="icon-button" id="news-open" aria-label="News">◷</button><button class="icon-button" id="web-search-open" aria-label="Web search">⌕</button><button class="icon-button" id="refresh-button" aria-label="Refresh apps">↻</button><button class="icon-button settings-trigger" id="settings-open" aria-label="Aurora Config">⚙</button></div></header>
 <section class="screen active" id="home-screen" data-screen="home">
 <section class="welcome" id="welcome"><p class="date" id="date"></p><h1 class="clock" id="clock">--:--</h1><p class="greeting" id="greeting">A little space for everything.</p></section>
 <section class="home-shortcuts"><div class="section-heading"><h2 data-i18n="favorites">Favorites</h2><span class="muted" data-i18n="everyday">Your everyday apps</span></div><div id="favorite-grid" class="app-grid compact-grid"></div></section>
@@ -19,6 +19,11 @@
 <div class="drawer-search-dock" id="drawer-search-dock"><div class="search-wrap" id="search-section"><span class="search-icon">⌕</span><input id="app-search" type="search" placeholder="Search apps" autocomplete="off"></div>
 <div class="category-strip" id="category-strip" aria-label="App categories"></div>
 <button id="drawer-search-close" class="search-close" type="button" aria-label="Close search">×</button></div><div class="screen-title"><div><p class="eyebrow" data-i18n="library">YOUR LIBRARY</p><h1 data-i18n="allApps">All apps</h1></div><span id="app-count" class="muted"></span></div><div class="drawer-content"><div id="app-grid" class="app-grid" aria-live="polite"></div><div class="scroll-rail" id="scroll-rail" aria-label="Scroll applications"><span id="scroll-thumb"></span></div></div>
+</section>
+<section class="screen" id="news-screen" data-screen="news" aria-label="Information and news">
+<div class="screen-title"><div><p class="eyebrow" data-i18n="latest">THE LATEST</p><h1 data-i18n="discover">Discover</h1></div></div>
+<article class="news-card featured-news"><p class="eyebrow">AURORA</p><h2 data-i18n="auroraNewsTitle">A calmer space for your everyday apps.</h2><p data-i18n="auroraNewsBody">Personalize your home screen, organize your apps and make the launcher feel like yours.</p></article>
+<article class="news-card molly-news"><p class="eyebrow">MOLLY · COMMUNITY</p><h2>Molly's Heaven</h2><p data-i18n="mollyNewsBody">Updates and information from the Molly community.</p><button id="molly-info-open" class="news-link" type="button" data-i18n="openWebsite">Open website</button></article>
 </section>
 <section class="screen" id="widgets-screen" data-screen="widgets" aria-label="Widgets">
 <div class="screen-title"><div><p class="eyebrow">YOUR SPACE</p><h1 data-i18n="widgets">Widgets</h1></div><span class="muted" data-i18n="widgetsSoon">Personal dashboard</span></div>
@@ -37,7 +42,7 @@
 <nav class="page-nav" aria-label="Main navigation">
 <button class="page-tab active" data-go="home" type="button"><span>⌂</span><small data-i18n="home">Home</small></button>
 <button class="page-tab" data-go="apps" type="button"><span>▦</span><small data-i18n="drawer">Drawer</small></button>
-<button class="page-tab" data-go="widgets" type="button"><span>▤</span><small data-i18n="widgets">Widgets</small></button>
+<button class="page-tab" data-go="news" type="button"><span>◷</span><small data-i18n="discover">Info</small></button><button class="page-tab" data-go="widgets" type="button"><span>▤</span><small data-i18n="widgets">Widgets</small></button>
 </nav>
 <footer class="footer"><span>Aurora Launcher · 0.3.0</span><span id="status">Ready</span></footer>
 </main>
