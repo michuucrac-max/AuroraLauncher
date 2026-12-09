@@ -1,7 +1,7 @@
 (() => {
 "use strict";
 const $=id=>document.getElementById(id),storageKey="aurora.preferences.v2";
-const defaults={dynamicImages:[],language:"en",theme:"system",wallpaper:"mist",accent:"#9a8bd0",wallpaperUrl:"",wallpaperData:"",wallpaperFit:"cover",font:"system",textScale:100,fontWeight:"400",timeFormat:"24",showDate:true,showClock:true,columns:4,iconSize:56,gridGap:18,showLabels:true,greeting:"A little space for everything.",sort:"alpha",hiddenApps:[],favorites:[],appOverrides:{},doubleTap:false,mollyUrl:"",weatherMood:"auto"};
+const defaults={dynamicImages:[],language:"en",theme:"system",wallpaper:"mist",accent:"#9a8bd0",wallpaperUrl:"",wallpaperData:"",wallpaperFit:"cover",wallpaperMediaType:"image",iconStyle:"squircle",font:"system",textScale:100,fontWeight:"400",timeFormat:"24",showDate:true,showClock:true,columns:4,iconSize:56,gridGap:18,showLabels:true,greeting:"A little space for everything.",sort:"alpha",hiddenApps:[],favorites:[],appOverrides:{},doubleTap:false,mollyUrl:"",weatherMood:"auto"};
 const strings={
 en:{favorites:"Favorites",everyday:"Your everyday apps",mollyLink:"Community and website",gestureHint:"Swipe up for apps · Swipe down for web search · Swipe right for news",library:"YOUR LIBRARY",allApps:"All apps",widgets:"Widgets",widgetsSoon:"Personal dashboard",localTime:"LOCAL TIME",weather:"WEATHER",weatherSetup:"Choose a weather mood in settings. Live weather will be added later.",mollyWidget:"Your community, one tap away.",openWebsite:"Open website",latest:"THE LATEST",discover:"Discover",auroraNewsTitle:"A calmer space for your everyday apps.",auroraNewsBody:"Personalize your home screen, organize your apps and make the launcher feel like yours.",mollyNewsBody:"Updates and information from the Molly community.",home:"Home",drawer:"Drawer",searchWeb:"Search the web",searchApps:"Search apps",noApps:"No apps in this category.",noFavorites:"Your favorite apps will appear here.",searchPrompt:"Enter a search term."},
 es:{favorites:"Favoritas",everyday:"Tus aplicaciones de siempre",mollyLink:"Comunidad y sitio web",gestureHint:"Desliza arriba para apps · Abajo para buscar · Derecha para noticias",library:"TU BIBLIOTECA",allApps:"Todas las apps",widgets:"Widgets",widgetsSoon:"Panel personal",localTime:"HORA LOCAL",weather:"CLIMA",weatherSetup:"Elige un ambiente climático en ajustes. El clima en vivo llegará más adelante.",mollyWidget:"Tu comunidad, a un toque de distancia.",openWebsite:"Abrir sitio web",latest:"LO MÁS RECIENTE",discover:"Descubrir",auroraNewsTitle:"Un espacio más tranquilo para tus aplicaciones.",auroraNewsBody:"Personaliza tu inicio, organiza tus aplicaciones y haz que Aurora sea tuyo.",mollyNewsBody:"Novedades e información de la comunidad Molly.",home:"Inicio",drawer:"Cajón",searchWeb:"Buscar en Internet",searchApps:"Buscar aplicaciones",noApps:"No hay aplicaciones en esta categoría.",noFavorites:"Tus aplicaciones favoritas aparecerán aquí.",searchPrompt:"Escribe algo para buscar."}
@@ -19,13 +19,30 @@ function applyWallpaper(){
  document.body.dataset.wallpaper=preset;
  const dynamic=prefs.wallpaper==="dynamic"&&Array.isArray(prefs.dynamicImages)&&prefs.dynamicImages.length?prefs.dynamicImages[(new Date().getHours()<6?3:new Date().getHours()<12?0:new Date().getHours()<18?1:2)%prefs.dynamicImages.length]:"";
  const custom=dynamic||prefs.wallpaperData||prefs.wallpaperUrl;
- if(custom){document.body.classList.add("custom-wallpaper");document.body.style.setProperty("--custom-wallpaper",'url("'+custom.replace(/["\\)]/g,"")+'")');document.body.style.setProperty("--wallpaper-fit",prefs.wallpaperFit)}
- else{document.body.classList.remove("custom-wallpaper");document.body.style.removeProperty("--custom-wallpaper")}
+ const video=$("wallpaper-video");
+ const mediaType=dynamic||prefs.wallpaperData?"image":(prefs.wallpaperMediaType||"image");
+ if(custom&&mediaType==="video"){
+   if(video.src!==custom){video.src=custom;video.load()}
+   video.hidden=false;video.play().catch(()=>{});
+   document.body.classList.add("video-wallpaper");
+   document.body.classList.remove("custom-wallpaper");
+   document.body.style.removeProperty("--custom-wallpaper");
+ }else if(custom){
+   video.pause();video.removeAttribute("src");video.load();video.hidden=true;
+   document.body.classList.remove("video-wallpaper");
+   document.body.classList.add("custom-wallpaper");
+   document.body.style.setProperty("--custom-wallpaper",'url("'+custom.replace(/["\\)]/g,"")+'")');
+   document.body.style.setProperty("--wallpaper-fit",prefs.wallpaperFit);
+ }else{
+   video.pause();video.removeAttribute("src");video.load();video.hidden=true;
+   document.body.classList.remove("video-wallpaper","custom-wallpaper");
+   document.body.style.removeProperty("--custom-wallpaper");
+ }
 }
 function apply(){
  const root=document.documentElement;
  if(prefs.theme==="system")root.removeAttribute("data-theme");else root.dataset.theme=prefs.theme;
- root.style.setProperty("--accent",prefs.accent);root.style.setProperty("--font-family",fontStack(prefs.font));root.style.setProperty("--text-scale",String(prefs.textScale/100));root.style.setProperty("--columns",prefs.columns);root.style.setProperty("--icon-size",prefs.iconSize+"px");root.style.setProperty("--grid-gap",prefs.gridGap+"px");root.style.setProperty("--app-font-weight",prefs.fontWeight);
+ root.style.setProperty("--accent",prefs.accent);root.style.setProperty("--font-family",fontStack(prefs.font));root.style.setProperty("--text-scale",String(prefs.textScale/100));root.style.setProperty("--columns",prefs.columns);root.style.setProperty("--icon-size",prefs.iconSize+"px");root.style.setProperty("--grid-gap",prefs.gridGap+"px");root.style.setProperty("--app-font-weight",prefs.fontWeight);root.dataset.iconStyle=prefs.iconStyle||"squircle";
  document.body.classList.toggle("hide-labels",!prefs.showLabels);$("date").hidden=!prefs.showDate;$("clock").hidden=!prefs.showClock;$("greeting").textContent=prefs.greeting;
  applyWallpaper();translate();updateClock();
 }
@@ -80,9 +97,19 @@ function renderAppPreferences(){
 function renderAll(){renderCategories();renderApps();renderHome();renderAppPreferences()}
 function go(screen){
  if(!["home","apps","news","widgets"].includes(screen)||screen===active)return;
- const order=["home","apps","news","widgets"],old=active,next=order.indexOf(screen)>order.indexOf(old)?"next":"previous";active=screen;
- document.querySelectorAll(".screen").forEach(el=>{el.classList.toggle("active",el.dataset.screen===screen);el.dataset.direction=next});
+ const old=active;
+ const vertical=(old==="home"&&screen==="apps")||(old==="apps"&&screen==="home");
+ const forward=vertical?screen==="apps":((old==="home"&&screen==="news")||(old==="widgets"&&screen==="news"));
+ const direction=forward?"next":"previous";
+ active=screen;
+ document.querySelectorAll(".screen").forEach(el=>{
+   el.classList.toggle("active",el.dataset.screen===screen);
+   el.dataset.direction=direction;
+   el.dataset.axis=vertical?"vertical":"horizontal";
+ });
+ if(screen==="apps")$("apps-screen").scrollTop=0;
  document.querySelectorAll(".page-tab").forEach(el=>el.classList.toggle("active",el.dataset.go===screen));
+ syncRail();
 }
 document.querySelectorAll(".page-tab").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 function showNews(){drawer.classList.add("open");drawer.setAttribute("aria-hidden","false")}
@@ -91,19 +118,24 @@ $("news-close").addEventListener("click",hideNews);$("news-open").addEventListen
 function openMolly(){if(!prefs.mollyUrl){$("settings-backdrop").hidden=false;document.querySelector('[data-tab="general"]').click();$("molly-url").focus();return}openExternal(prefs.mollyUrl)}
 ["molly-open","molly-widget-open","molly-news-open","molly-info-open"].forEach(id=>$(id).addEventListener("click",openMolly));
 $("web-search-form").addEventListener("submit",e=>{e.preventDefault();const q=$("web-search-input").value.trim();if(!q){$("web-search-input").placeholder=tr("searchPrompt");return}openExternal($("search-engine").value+encodeURIComponent(q));$("web-search-panel").hidden=true});
-const openWebSearch=()=>{$("web-search-panel").hidden=false;$("web-search-input").focus()};$("web-search-open").addEventListener("click",openWebSearch);
+const openWebSearch=()=>{$("web-search-panel").hidden=false;$("web-search-input").focus()};const closeWebSearch=()=>{$("web-search-panel").hidden=true};$("web-search-open").addEventListener("click",openWebSearch);$("web-search-close").addEventListener("click",closeWebSearch);
 const backdrop=$("settings-backdrop");const openConfig=()=>{backdrop.hidden=false;renderAppPreferences()};$("settings-open").addEventListener("click",openConfig);$("aurora-config-open").addEventListener("click",openConfig);$("settings-close").addEventListener("click",()=>backdrop.hidden=true);backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.hidden=true});document.addEventListener("keydown",e=>{if(e.key==="Escape"){backdrop.hidden=true;hideNews();$("web-search-panel").hidden=true}});
 document.querySelectorAll(".settings-tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".settings-tab").forEach(x=>x.classList.toggle("active",x===tab));document.querySelectorAll(".settings-page").forEach(x=>x.classList.toggle("active",x.dataset.page===tab.dataset.tab))}));
-const map={language:"language",theme:"theme",wallpaper:"wallpaper",accent:"accent","wallpaper-url":"wallpaperUrl","wallpaper-fit":"wallpaperFit",font:"font","text-scale":"textScale","font-weight":"fontWeight","time-format":"timeFormat","show-date":"showDate","show-clock":"showClock",columns:"columns","icon-size":"iconSize","grid-gap":"gridGap","show-labels":"showLabels","greeting-text":"greeting",sort:"sort","double-tap":"doubleTap","molly-url":"mollyUrl","weather-mood":"weatherMood"};
+const map={language:"language",theme:"theme",wallpaper:"wallpaper",accent:"accent","wallpaper-fit":"wallpaperFit","icon-style":"iconStyle",font:"font","text-scale":"textScale","font-weight":"fontWeight","time-format":"timeFormat","show-date":"showDate","show-clock":"showClock",columns:"columns","icon-size":"iconSize","grid-gap":"gridGap","show-labels":"showLabels","greeting-text":"greeting",sort:"sort","double-tap":"doubleTap","molly-url":"mollyUrl","weather-mood":"weatherMood"};
 function sync(){Object.entries(map).forEach(([id,key])=>{const el=$(id);if(el){if(el.type==="checkbox")el.checked=!!prefs[key];else el.value=prefs[key]??""}});$("text-scale-value").textContent=prefs.textScale+"%";$("icon-size-value").textContent=prefs.iconSize+" px";$("grid-gap-value").textContent=prefs.gridGap+" px"}
 Object.entries(map).forEach(([id,key])=>$(id).addEventListener("input",e=>{const el=e.currentTarget;prefs[key]=el.type==="checkbox"?el.checked:(["textScale","iconSize","gridGap","columns"].includes(key)?Number(el.value):el.value);if(id==="text-scale")$("text-scale-value").textContent=prefs.textScale+"%";if(id==="icon-size")$("icon-size-value").textContent=prefs.iconSize+" px";if(id==="grid-gap")$("grid-gap-value").textContent=prefs.gridGap+" px";apply();save();if(key==="language")renderAll()}));
+function detectMediaType(raw){
+ try{const path=new URL(raw,location.href).pathname.toLowerCase();if(/\.(mp4|webm|ogv|mov|m4v|m3u8)$/.test(path))return "video";if(/\.(gif|apng|png|jpe?g|webp|avif|bmp|svg)$/.test(path))return "image"}catch(_){}
+ return new Promise(resolve=>{const img=new Image();let settled=false;const done=v=>{if(!settled){settled=true;resolve(v)}};img.onload=()=>done("image");img.onerror=()=>{const v=document.createElement("video");v.preload="metadata";v.onloadedmetadata=()=>done("video");v.onerror=()=>done("image");v.src=raw;setTimeout(()=>done("image"),5000)};img.src=raw;setTimeout(()=>done("image"),5000)});
+}
+$("wallpaper-url").addEventListener("change",async e=>{const url=e.target.value.trim();prefs.wallpaperUrl=url;prefs.wallpaperData="";if(!url){prefs.wallpaperMediaType="image";apply();save();return}try{prefs.wallpaperMediaType=await detectMediaType(url);apply();save();$("saved-indicator").textContent=prefs.wallpaperMediaType==="video"?"Video background detected":"Image / GIF background detected"}catch(_){prefs.wallpaperMediaType="image";apply();save()}});
 $("wallpaper-file").addEventListener("change",e=>{
  const file=e.target.files&&e.target.files[0];if(!file)return;
  if(file.type.startsWith("video/")){
-   const video=$("wallpaper-video");video.src=URL.createObjectURL(file);video.hidden=false;video.play().catch(()=>{});document.body.classList.add("video-wallpaper");prefs.wallpaperData="";prefs.wallpaperUrl="";save();$("saved-indicator").textContent="Video wallpaper active for this session";return;
+   const video=$("wallpaper-video");const objectUrl=URL.createObjectURL(file);video.src=objectUrl;video.hidden=false;video.play().catch(()=>{});document.body.classList.add("video-wallpaper");document.body.classList.remove("custom-wallpaper");prefs.wallpaperData="";prefs.wallpaperUrl=objectUrl;prefs.wallpaperMediaType="video";save();$("saved-indicator").textContent="Video wallpaper active for this session";return;
  }
  if(file.size>1100000){$("saved-indicator").textContent="Image too large (max 1.1 MB)";return}
- const reader=new FileReader();reader.onload=()=>{prefs.wallpaperData=String(reader.result);prefs.wallpaperUrl="";$("wallpaper-url").value="";$("wallpaper-video").hidden=true;document.body.classList.remove("video-wallpaper");apply();save()};reader.readAsDataURL(file)
+ const reader=new FileReader();reader.onload=()=>{prefs.wallpaperData=String(reader.result);prefs.wallpaperUrl="";prefs.wallpaperMediaType="image";$("wallpaper-url").value="";apply();save()};reader.readAsDataURL(file)
 });
 $("dynamic-images").addEventListener("change",e=>{
  const files=Array.from(e.target.files||[]).slice(0,4);if(!files.length)return;
@@ -121,13 +153,14 @@ launcher.addEventListener("touchend",e=>{
  if(!touch||e.changedTouches.length!==1)return;
  const dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y,fromTop=touch.top,startX=touch.x;touch=null;
  if(Math.max(Math.abs(dx),Math.abs(dy))<48)return;
+ if(!$("web-search-panel").hidden){if(dy<0)closeWebSearch();return}
  if(Math.abs(dx)>Math.abs(dy)){
    if(drawer.classList.contains("open")){if(dx<0)hideNews();return}
    if(dx>0&&active==="home")go("news");
-   else if(dx<0&&active==="news")go("home");
+   else if(dx<0&&active==="home")go("widgets");
+   else if(dx<0&&active==="news")go("widgets");
+   else if(dx>0&&active==="widgets")go("news");
    else if(dx>0&&active==="apps")go("home");
-   else if(dx<0&&active==="widgets")go("news");
-   else if(dx>0&&active==="widgets")go("home");
  }else if(dy<0&&active==="home")go("apps");
  else if(dy>0&&active==="apps")go("home");
  else if(dy>0&&active==="home")openWebSearch()
