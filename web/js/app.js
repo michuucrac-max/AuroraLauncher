@@ -84,7 +84,7 @@ function renderAppPreferences(){
  apps.map(appData).forEach(app=>{
  const row=document.createElement("div");row.className="app-edit-row";
  const name=document.createElement("input");name.type="text";name.value=app.label;name.placeholder="Display name";name.setAttribute("aria-label","Display name for "+app.label);
- const icon=document.createElement("input");icon.type="url";icon.value=(prefs.appOverrides[app.packageName]||{}).icon||"";icon.placeholder="Cover image URL";icon.setAttribute("aria-label","Cover image URL for "+app.label);
+ const icon=document.createElement("input");icon.type="url";const savedCover=(prefs.appOverrides[app.packageName]||{}).icon||"";icon.value=savedCover.startsWith("http")?savedCover:"";icon.placeholder="Cover image URL";icon.setAttribute("aria-label","Cover image URL for "+app.label);
  const coverFile=document.createElement("input");coverFile.type="file";coverFile.accept="image/*";coverFile.setAttribute("aria-label","Upload app cover for "+app.label);
  coverFile.addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(file.size>500000){$("saved-indicator").textContent="Cover image must be under 500 KB";return}const reader=new FileReader();reader.onload=()=>{prefs.appOverrides[app.packageName]={...(prefs.appOverrides[app.packageName]||{}),icon:String(reader.result)};save();renderAll();renderAppPreferences()};reader.readAsDataURL(file)});
  const fav=document.createElement("button");fav.type="button";fav.className="favorite-toggle";fav.textContent=prefs.favorites.includes(app.packageName)?"★":"☆";
@@ -114,7 +114,6 @@ function go(screen){
  syncRail();
 }
 document.querySelectorAll(".page-tab[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
-document.querySelector('[data-action="web-search"]').addEventListener("click",openWebSearch);
 $("drawer-search-toggle").addEventListener("click",()=>{$("drawer-search-field").hidden=false;$("app-search").focus()});
 $("drawer-search-close").addEventListener("click",()=>{$("drawer-search-field").hidden=true;search.value="";renderApps()});
 function showNews(){drawer.classList.add("open");drawer.setAttribute("aria-hidden","false")}
@@ -123,7 +122,7 @@ $("news-close").addEventListener("click",hideNews);$("news-open").addEventListen
 function openMolly(){if(!prefs.mollyUrl){$("settings-backdrop").hidden=false;document.querySelector('[data-tab="general"]').click();$("molly-url").focus();return}openExternal(prefs.mollyUrl)}
 ["molly-open","molly-widget-open","molly-news-open","molly-info-open"].forEach(id=>$(id).addEventListener("click",openMolly));
 $("web-search-form").addEventListener("submit",e=>{e.preventDefault();const q=$("web-search-input").value.trim();if(!q){$("web-search-input").placeholder=tr("searchPrompt");return}openExternal($("search-engine").value+encodeURIComponent(q));$("web-search-panel").hidden=true});
-const openWebSearch=()=>{$("web-search-panel").hidden=false;$("web-search-input").focus()};const closeWebSearch=()=>{$("web-search-panel").hidden=true};$("web-search-open").addEventListener("click",openWebSearch);$("web-search-close").addEventListener("click",closeWebSearch);
+const openWebSearch=()=>{$("web-search-panel").hidden=false;$("web-search-input").focus()};const closeWebSearch=()=>{$("web-search-panel").hidden=true};$("web-search-open").addEventListener("click",openWebSearch);$("web-search-close").addEventListener("click",closeWebSearch);document.querySelector('[data-action="web-search"]').addEventListener("click",openWebSearch);
 const backdrop=$("settings-backdrop");const openConfig=()=>{backdrop.hidden=false;renderAppPreferences()};$("settings-open").addEventListener("click",openConfig);$("aurora-config-open").addEventListener("click",openConfig);$("settings-close").addEventListener("click",()=>backdrop.hidden=true);backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.hidden=true});document.addEventListener("keydown",e=>{if(e.key==="Escape"){backdrop.hidden=true;hideNews();$("web-search-panel").hidden=true}});
 document.querySelectorAll(".settings-tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".settings-tab").forEach(x=>x.classList.toggle("active",x===tab));document.querySelectorAll(".settings-page").forEach(x=>x.classList.toggle("active",x.dataset.page===tab.dataset.tab))}));
 const map={language:"language",theme:"theme",wallpaper:"wallpaper",accent:"accent","wallpaper-fit":"wallpaperFit","icon-style":"iconStyle",font:"font","text-scale":"textScale","font-weight":"fontWeight","time-format":"timeFormat","show-date":"showDate","show-clock":"showClock",columns:"columns","icon-size":"iconSize","grid-gap":"gridGap","show-labels":"showLabels","greeting-text":"greeting",sort:"sort","double-tap":"doubleTap","molly-url":"mollyUrl","weather-mood":"weatherMood"};
@@ -151,7 +150,7 @@ $("dynamic-images").addEventListener("change",e=>{
  })
 });
 $("settings-reset").addEventListener("click",()=>{if(wallpaperObjectUrl){URL.revokeObjectURL(wallpaperObjectUrl);wallpaperObjectUrl=""}prefs={...defaults};sync();apply();save();renderAll()});
-function loadApps(){try{if(!window.AuroraAndroid){apps=[];$("status").textContent="Preview mode"}else{apps=JSON.parse(window.AuroraAndroid.getApps()).map(x=>({label:String(x.label||"App"),packageName:String(x.packageName||"")})).filter(x=>x.packageName);$("status").textContent="Apps loaded"}}catch(_){apps=[];$("status").textContent="Could not load apps"}renderAll()}
+function loadApps(){try{if(!window.AuroraAndroid){apps=[];$("status").textContent="Preview mode"}else{apps=JSON.parse(window.AuroraAndroid.getApps()).map(x=>({label:String(x.label||"App"),packageName:String(x.packageName||""),icon:String(x.icon||"")})).filter(x=>x.packageName);$("status").textContent="Apps loaded"}}catch(_){apps=[];$("status").textContent="Could not load apps"}renderAll()}
 $("refresh-button").addEventListener("click",loadApps);search.addEventListener("input",renderApps);
 const launcher=$("launcher");
 launcher.addEventListener("touchstart",e=>{if(e.touches.length===1)touch={x:e.touches[0].clientX,y:e.touches[0].clientY,at:Date.now(),top:e.touches[0].clientY<115}},{passive:true});
