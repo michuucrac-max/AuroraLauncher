@@ -119,3 +119,18 @@ body.video-wallpaper .launcher{z-index:1}
 #apps-screen .drawer-heading{flex:0 0 auto}
 #apps-screen .drawer-search-field[hidden]{display:none!important}
 #apps-screen .drawer-category-dock{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+
+/* App drawer is paged in fixed 4-column by 4-row sections. */
+#apps-screen.active .drawer-content{display:flex!important;flex-direction:column;overflow:hidden!important;padding:0 22px 0 0}
+#apps-screen.active .drawer-app-grid{flex:1 1 auto;min-height:0;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:repeat(4,minmax(0,1fr));align-content:stretch;gap:8px 6px;padding:8px 0!important}
+#apps-screen.active .drawer-app-grid .app-item{min-height:0;justify-content:center;padding:4px 2px;gap:5px}
+#apps-screen.active .drawer-app-grid .app-icon{width:clamp(42px,12vw,58px);height:clamp(42px,12vw,58px)}
+#apps-screen.active .drawer-pagination{flex:0 0 42px;display:flex;align-items:center;justify-content:center;gap:24px;color:var(--muted);font-size:12px}
+#apps-screen.active .drawer-pagination[hidden]{display:none!important}
+#apps-screen.active .drawer-pagination button{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--text);font-size:22px}
+#apps-screen.active .drawer-pagination button:disabled{opacity:.3}
+#apps-screen.active .scroll-rail{display:none!important}
+#apps-screen.active .drawer-category-dock{flex:0 0 auto}
+#apps-screen.active .drawer-category-dock .category-strip{display:flex!important}
+#apps-screen:not(.active) .category-strip{display:none!important;visibility:hidden!important}
+#home-screen:not(.active) .category-strip,#news-screen .category-strip,#widgets-screen .category-strip{display:none!important}
