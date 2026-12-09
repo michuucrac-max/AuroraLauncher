@@ -1,7 +1,7 @@
 (() => {
 "use strict";
 const $=id=>document.getElementById(id),storageKey="aurora.preferences.v2";
-const defaults={language:"en",theme:"system",wallpaper:"mist",accent:"#9a8bd0",wallpaperUrl:"",wallpaperData:"",wallpaperFit:"cover",font:"system",textScale:100,fontWeight:"400",timeFormat:"24",showDate:true,showClock:true,columns:4,iconSize:56,gridGap:18,showLabels:true,greeting:"A little space for everything.",sort:"alpha",hiddenApps:[],favorites:[],appOverrides:{},doubleTap:false,mollyUrl:"",weatherMood:"auto"};
+const defaults={dynamicImages:[],language:"en",theme:"system",wallpaper:"mist",accent:"#9a8bd0",wallpaperUrl:"",wallpaperData:"",wallpaperFit:"cover",font:"system",textScale:100,fontWeight:"400",timeFormat:"24",showDate:true,showClock:true,columns:4,iconSize:56,gridGap:18,showLabels:true,greeting:"A little space for everything.",sort:"alpha",hiddenApps:[],favorites:[],appOverrides:{},doubleTap:false,mollyUrl:"",weatherMood:"auto"};
 const strings={
 en:{favorites:"Favorites",everyday:"Your everyday apps",mollyLink:"Community and website",gestureHint:"Swipe up for apps · Swipe down for web search · Swipe right for news",library:"YOUR LIBRARY",allApps:"All apps",widgets:"Widgets",widgetsSoon:"Personal dashboard",localTime:"LOCAL TIME",weather:"WEATHER",weatherSetup:"Choose a weather mood in settings. Live weather will be added later.",mollyWidget:"Your community, one tap away.",openWebsite:"Open website",latest:"THE LATEST",discover:"Discover",auroraNewsTitle:"A calmer space for your everyday apps.",auroraNewsBody:"Personalize your home screen, organize your apps and make the launcher feel like yours.",mollyNewsBody:"Updates and information from the Molly community.",home:"Home",drawer:"Drawer",searchWeb:"Search the web",searchApps:"Search apps",noApps:"No apps in this category.",noFavorites:"Your favorite apps will appear here.",searchPrompt:"Enter a search term."},
 es:{favorites:"Favoritas",everyday:"Tus aplicaciones de siempre",mollyLink:"Comunidad y sitio web",gestureHint:"Desliza arriba para apps · Abajo para buscar · Derecha para noticias",library:"TU BIBLIOTECA",allApps:"Todas las apps",widgets:"Widgets",widgetsSoon:"Panel personal",localTime:"HORA LOCAL",weather:"CLIMA",weatherSetup:"Elige un ambiente climático en ajustes. El clima en vivo llegará más adelante.",mollyWidget:"Tu comunidad, a un toque de distancia.",openWebsite:"Abrir sitio web",latest:"LO MÁS RECIENTE",discover:"Descubrir",auroraNewsTitle:"Un espacio más tranquilo para tus aplicaciones.",auroraNewsBody:"Personaliza tu inicio, organiza tus aplicaciones y haz que Aurora sea tuyo.",mollyNewsBody:"Novedades e información de la comunidad Molly.",home:"Inicio",drawer:"Cajón",searchWeb:"Buscar en Internet",searchApps:"Buscar aplicaciones",noApps:"No hay aplicaciones en esta categoría.",noFavorites:"Tus aplicaciones favoritas aparecerán aquí.",searchPrompt:"Escribe algo para buscar."}
@@ -17,7 +17,7 @@ function applyWallpaper(){
  let preset=prefs.wallpaper;
  if(preset==="dynamic"){const h=new Date().getHours();preset=h>=6&&h<11?"mist":h>=11&&h<17?"ocean":h>=17&&h<20?"rose":"midnight";if(prefs.weatherMood!=="auto")preset=({sunny:"ocean",cloudy:"mist",rainy:"ocean",night:"midnight"})[prefs.weatherMood]||preset}
  document.body.dataset.wallpaper=preset;
- const custom=prefs.wallpaperData||prefs.wallpaperUrl;
+ const dynamic=prefs.wallpaper==="dynamic"&&Array.isArray(prefs.dynamicImages)&&prefs.dynamicImages.length?prefs.dynamicImages[(new Date().getHours()<6?3:new Date().getHours()<12?0:new Date().getHours()<18?1:2)%prefs.dynamicImages.length]:"";\n const custom=dynamic||prefs.wallpaperData||prefs.wallpaperUrl;
  if(custom){document.body.classList.add("custom-wallpaper");document.body.style.setProperty("--custom-wallpaper",'url("'+custom.replace(/["\\)]/g,"")+'")');document.body.style.setProperty("--wallpaper-fit",prefs.wallpaperFit)}
  else{document.body.classList.remove("custom-wallpaper");document.body.style.removeProperty("--custom-wallpaper")}
 }
@@ -56,8 +56,9 @@ function appButton(app){
 function fallbackIcon(label){const e=document.createElement("span");e.className="app-icon";e.textContent=label.trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();return e}
 function renderHome(){const target=$("favorite-grid"),all=visibleApps(),selected=prefs.favorites.length?all.filter(a=>prefs.favorites.includes(a.packageName)):all.slice(0,8);const frag=document.createDocumentFragment();if(!selected.length){const p=document.createElement("p");p.className="empty-state";p.textContent=tr("noFavorites");frag.append(p)}else selected.slice(0,8).forEach(a=>frag.append(appButton(a)));target.replaceChildren(frag)}
 function renderCategories(){
+ const icons={All:"✨",Social:"💬",Games:"🎮",Productivity:"🗂️",Media:"🎵",Other:"📦"};
  const all=["All",...new Set(visibleApps().map(a=>a.category))];if(!all.includes(category))category="All";
- const host=$("category-strip");host.replaceChildren();all.forEach(cat=>{const b=document.createElement("button");b.type="button";b.className="category-chip"+(category===cat?" active":"");b.textContent=cat;b.addEventListener("click",()=>{category=cat;renderCategories();renderApps()});host.append(b)});
+ const host=$("category-strip");host.replaceChildren();all.forEach(cat=>{const b=document.createElement("button");b.type="button";b.className="category-chip"+(category===cat?" active":"");b.textContent=icons[cat]||"📁";b.title=cat;b.setAttribute("aria-label",cat);b.addEventListener("click",()=>{category=cat;renderCategories();renderApps()});host.append(b)});
 }
 function renderApps(){const q=search.value.trim().toLocaleLowerCase();let list=visibleApps().filter(a=>(category==="All"||a.category===category)&&a.label.toLocaleLowerCase().includes(q));list.sort((a,b)=>prefs.sort==="favorites"?(Number(prefs.favorites.includes(b.packageName))-Number(prefs.favorites.includes(a.packageName))||a.label.localeCompare(b.label)):a.label.localeCompare(b.label));$("app-count").textContent=String(list.length);const frag=document.createDocumentFragment();if(!list.length){const p=document.createElement("p");p.className="empty-state";p.textContent=tr("noApps");frag.append(p)}else list.forEach(a=>frag.append(appButton(a)));grid.replaceChildren(frag)}
 function renderAppPreferences(){
@@ -76,7 +77,12 @@ function renderAppPreferences(){
  });
 }
 function renderAll(){renderCategories();renderApps();renderHome();renderAppPreferences()}
-function go(screen){if(!["home","apps","widgets"].includes(screen))return;active=screen;document.querySelectorAll(".screen").forEach(el=>el.classList.toggle("active",el.dataset.screen===screen));document.querySelectorAll(".page-tab").forEach(el=>el.classList.toggle("active",el.dataset.go===screen))}
+function go(screen){
+ if(!["home","apps","widgets"].includes(screen)||screen===active)return;
+ const order=["home","apps","widgets"],old=active,next=order.indexOf(screen)>order.indexOf(old)?"next":"previous";active=screen;
+ document.querySelectorAll(".screen").forEach(el=>{el.classList.toggle("active",el.dataset.screen===screen);el.dataset.direction=next});
+ document.querySelectorAll(".page-tab").forEach(el=>el.classList.toggle("active",el.dataset.go===screen));
+}
 document.querySelectorAll(".page-tab").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 function showNews(){drawer.classList.add("open");drawer.setAttribute("aria-hidden","false")}
 function hideNews(){drawer.classList.remove("open");drawer.setAttribute("aria-hidden","true")}
@@ -89,12 +95,50 @@ document.querySelectorAll(".settings-tab").forEach(tab=>tab.addEventListener("cl
 const map={language:"language",theme:"theme",wallpaper:"wallpaper",accent:"accent","wallpaper-url":"wallpaperUrl","wallpaper-fit":"wallpaperFit",font:"font","text-scale":"textScale","font-weight":"fontWeight","time-format":"timeFormat","show-date":"showDate","show-clock":"showClock",columns:"columns","icon-size":"iconSize","grid-gap":"gridGap","show-labels":"showLabels","greeting-text":"greeting",sort:"sort","double-tap":"doubleTap","molly-url":"mollyUrl","weather-mood":"weatherMood"};
 function sync(){Object.entries(map).forEach(([id,key])=>{const el=$(id);if(el){if(el.type==="checkbox")el.checked=!!prefs[key];else el.value=prefs[key]??""}});$("text-scale-value").textContent=prefs.textScale+"%";$("icon-size-value").textContent=prefs.iconSize+" px";$("grid-gap-value").textContent=prefs.gridGap+" px"}
 Object.entries(map).forEach(([id,key])=>$(id).addEventListener("input",e=>{const el=e.currentTarget;prefs[key]=el.type==="checkbox"?el.checked:(["textScale","iconSize","gridGap","columns"].includes(key)?Number(el.value):el.value);if(id==="text-scale")$("text-scale-value").textContent=prefs.textScale+"%";if(id==="icon-size")$("icon-size-value").textContent=prefs.iconSize+" px";if(id==="grid-gap")$("grid-gap-value").textContent=prefs.gridGap+" px";apply();save();if(key==="language")renderAll()}));
-$("wallpaper-file").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(file.size>1800000){$("saved-indicator").textContent="Image too large (max 1.8 MB)";return}const reader=new FileReader();reader.onload=()=>{prefs.wallpaperData=String(reader.result);prefs.wallpaperUrl="";$("wallpaper-url").value="";apply();save()};reader.readAsDataURL(file)});
+$("wallpaper-file").addEventListener("change",e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ if(file.type.startsWith("video/")){
+   const video=$("wallpaper-video");video.src=URL.createObjectURL(file);video.hidden=false;video.play().catch(()=>{});document.body.classList.add("video-wallpaper");prefs.wallpaperData="";prefs.wallpaperUrl="";save();$("saved-indicator").textContent="Video wallpaper active for this session";return;
+ }
+ if(file.size>1800000){$("saved-indicator").textContent="Image too large (max 1.8 MB)";return}
+ const reader=new FileReader();reader.onload=()=>{prefs.wallpaperData=String(reader.result);prefs.wallpaperUrl="";$("wallpaper-url").value="";$("wallpaper-video").hidden=true;document.body.classList.remove("video-wallpaper");apply();save()};reader.readAsDataURL(file)
+});
+$("dynamic-images").addEventListener("change",e=>{
+ const files=Array.from(e.target.files||[]).slice(0,4);if(!files.length)return;
+ Promise.all(files.map(file=>new Promise(resolve=>{if(file.size>1400000){resolve(null);return}const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>resolve(null);r.readAsDataURL(file)}))).then(items=>{
+ const valid=items.filter(Boolean);if(!valid.length){$("saved-indicator").textContent="Choose images under 1.4 MB each";return}
+ prefs.dynamicImages=valid; prefs.wallpaper="dynamic";apply();save();$("saved-indicator").textContent="Dynamic images saved in time order"
+ })
+});
 $("settings-reset").addEventListener("click",()=>{prefs={...defaults};sync();apply();save();renderAll()});
 function loadApps(){try{if(!window.AuroraAndroid){apps=[];$("status").textContent="Preview mode"}else{apps=JSON.parse(window.AuroraAndroid.getApps()).map(x=>({label:String(x.label||"App"),packageName:String(x.packageName||"")})).filter(x=>x.packageName);$("status").textContent="Apps loaded"}}catch(_){apps=[];$("status").textContent="Could not load apps"}renderAll()}
 $("refresh-button").addEventListener("click",loadApps);search.addEventListener("input",renderApps);
-const launcher=$("launcher");launcher.addEventListener("touchstart",e=>{if(e.touches.length===1)touch={x:e.touches[0].clientX,y:e.touches[0].clientY,at:Date.now()}},{passive:true});
-launcher.addEventListener("touchend",e=>{if(!touch||e.changedTouches.length!==1)return;const dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y;touch=null;if(Math.max(Math.abs(dx),Math.abs(dy))<65)return;if(Math.abs(dy)>Math.abs(dx)){if(dy<0&&active==="home")go("apps");else if(dy>0&&active==="apps")go("home");else if(dy>0&&active==="home"){$("web-search-panel").hidden=false;$("web-search-input").focus()}}else{if(dx>0&&active==="home")showNews();else if(dx<0&&drawer.classList.contains("open"))hideNews()}},{passive:true});
-sync();apply();loadApps();updateClock();setInterval(()=>{updateClock();if(prefs.wallpaper==="dynamic")applyWallpaper()},60000);
+const launcher=$("launcher");
+launcher.addEventListener("touchstart",e=>{if(e.touches.length===1)touch={x:e.touches[0].clientX,y:e.touches[0].clientY,at:Date.now(),top:e.touches[0].clientY<115}},{passive:true});
+launcher.addEventListener("touchend",e=>{
+ if(!touch||e.changedTouches.length!==1)return;
+ const dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y,fromTop=touch.top;touch=null;
+ if(Math.max(Math.abs(dx),Math.abs(dy))<48)return;
+ if(Math.abs(dx)>Math.abs(dy)){
+   if(drawer.classList.contains("open")){if(dx<0)hideNews();return}
+   if(dx<0&&active==="home")go("widgets");
+   else if(dx>0&&active==="widgets")go("home");
+   else if(dx>0&&active==="home")showNews();
+   else if(dx<0&&active==="apps")go("widgets");
+   else if(dx>0&&active==="apps")go("home");
+ }else if(dy<0&&active==="home")go("apps");
+ else if(dy>0&&active==="apps")go("home");
+ else if(dy>0&&fromTop){$("web-search-panel").hidden=false;$("web-search-input").focus()}
+},{passive:true});
+const rail=$("scroll-rail"),thumb=$("scroll-thumb");
+function syncRail(){const el=$("apps-screen"),max=el.scrollHeight-el.clientHeight;if(max<=0){rail.style.opacity="0";return}rail.style.opacity="1";const ratio=el.clientHeight/el.scrollHeight;thumb.style.height=Math.max(28,ratio*100)+"%";thumb.style.top=(el.scrollTop/max)*(100-parseFloat(thumb.style.height))+"%"}
+$("apps-screen").addEventListener("scroll",syncRail,{passive:true});
+let railDrag=false;
+rail.addEventListener("pointerdown",e=>{railDrag=true;rail.setPointerCapture(e.pointerId);moveRail(e)});
+rail.addEventListener("pointermove",e=>{if(railDrag)moveRail(e)});
+rail.addEventListener("pointerup",()=>railDrag=false);
+function moveRail(e){const r=rail.getBoundingClientRect(),p=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));const el=$("apps-screen");el.scrollTop=p*(el.scrollHeight-el.clientHeight)}
+
+sync();apply();loadApps();updateClock();syncRail();setInterval(()=>{updateClock();if(prefs.wallpaper==="dynamic")applyWallpaper()},60000);
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{if(prefs.theme==="system")apply()});
 })();
