@@ -42,10 +42,10 @@ class MainActivity : Activity() {
                     this@MainActivity.fileChooserCallback = filePathCallback
                     val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
                         addCategory(Intent.CATEGORY_OPENABLE)
-                        type = "image/*"
+                        type = "*/*"\n                        putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "video/*"))
                     }
                     return try {
-                        startActivityForResult(Intent.createChooser(intent, "Choose wallpaper"), fileChooserRequest)
+                        startActivityForResult(Intent.createChooser(intent, "Choose wallpaper or video"), fileChooserRequest)
                         true
                     } catch (_: Exception) {
                         this@MainActivity.fileChooserCallback = null
