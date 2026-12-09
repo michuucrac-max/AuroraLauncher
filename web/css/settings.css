@@ -42,3 +42,9 @@
 .app-preference-name span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .favorite-toggle { width:36px; height:34px; border:0; border-radius:10px; color:var(--accent); background:var(--surface); font-size:18px; }
 @media (min-width:600px) { .settings-backdrop { place-items:center; } }
+
+.setting-row input[type="url"]{width:min(58%,260px);min-width:110px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;outline:none;color:var(--text);background:var(--surface);font-size:10px}
+.setting-row input[type="file"]{width:58%;min-width:0;color:var(--muted);font-size:10px}
+.app-edit-row{display:grid;grid-template-columns:minmax(70px,1fr) minmax(90px,1.2fr) 32px 32px;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--line)}
+.app-edit-row input{width:100%;min-width:0;padding:8px 7px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);font-size:10px}
+.app-edit-row .favorite-toggle{width:30px;height:30px}
