@@ -79,19 +79,19 @@ function renderAppPreferences(){
 }
 function renderAll(){renderCategories();renderApps();renderHome();renderAppPreferences()}
 function go(screen){
- if(!["home","apps","widgets"].includes(screen)||screen===active)return;
- const order=["home","apps","widgets"],old=active,next=order.indexOf(screen)>order.indexOf(old)?"next":"previous";active=screen;
+ if(!["home","apps","news","widgets"].includes(screen)||screen===active)return;
+ const order=["home","apps","news","widgets"],old=active,next=order.indexOf(screen)>order.indexOf(old)?"next":"previous";active=screen;
  document.querySelectorAll(".screen").forEach(el=>{el.classList.toggle("active",el.dataset.screen===screen);el.dataset.direction=next});
  document.querySelectorAll(".page-tab").forEach(el=>el.classList.toggle("active",el.dataset.go===screen));
 }
 document.querySelectorAll(".page-tab").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 function showNews(){drawer.classList.add("open");drawer.setAttribute("aria-hidden","false")}
 function hideNews(){drawer.classList.remove("open");drawer.setAttribute("aria-hidden","true")}
-$("news-close").addEventListener("click",hideNews);
+$("news-close").addEventListener("click",hideNews);$("news-open").addEventListener("click",showNews);
 function openMolly(){if(!prefs.mollyUrl){$("settings-backdrop").hidden=false;document.querySelector('[data-tab="general"]').click();$("molly-url").focus();return}openExternal(prefs.mollyUrl)}
-["molly-open","molly-widget-open","molly-news-open"].forEach(id=>$(id).addEventListener("click",openMolly));
+["molly-open","molly-widget-open","molly-news-open","molly-info-open"].forEach(id=>$(id).addEventListener("click",openMolly));
 $("web-search-form").addEventListener("submit",e=>{e.preventDefault();const q=$("web-search-input").value.trim();if(!q){$("web-search-input").placeholder=tr("searchPrompt");return}openExternal($("search-engine").value+encodeURIComponent(q));$("web-search-panel").hidden=true});
-const backdrop=$("settings-backdrop");const openConfig=()=>{backdrop.hidden=false;renderAppPreferences()};$("settings-open").addEventListener("click",openConfig);$("aurora-config-open").addEventListener("click",openConfig);$("settings-close").addEventListener("click",()=>backdrop.hidden=true);backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.hidden=true});document.addEventListener("keydown",e=>{if(e.key==="Escape"){backdrop.hidden=true;hideNews();$("web-search-panel").hidden=true}});
+const openWebSearch=()=>{$("web-search-panel").hidden=false;$("web-search-input").focus()};$("web-search-open").addEventListener("click",openWebSearch);\nconst backdrop=$("settings-backdrop");const openConfig=()=>{backdrop.hidden=false;renderAppPreferences()};$("settings-open").addEventListener("click",openConfig);$("aurora-config-open").addEventListener("click",openConfig);$("settings-close").addEventListener("click",()=>backdrop.hidden=true);backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.hidden=true});document.addEventListener("keydown",e=>{if(e.key==="Escape"){backdrop.hidden=true;hideNews();$("web-search-panel").hidden=true}});
 document.querySelectorAll(".settings-tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".settings-tab").forEach(x=>x.classList.toggle("active",x===tab));document.querySelectorAll(".settings-page").forEach(x=>x.classList.toggle("active",x.dataset.page===tab.dataset.tab))}));
 const map={language:"language",theme:"theme",wallpaper:"wallpaper",accent:"accent","wallpaper-url":"wallpaperUrl","wallpaper-fit":"wallpaperFit",font:"font","text-scale":"textScale","font-weight":"fontWeight","time-format":"timeFormat","show-date":"showDate","show-clock":"showClock",columns:"columns","icon-size":"iconSize","grid-gap":"gridGap","show-labels":"showLabels","greeting-text":"greeting",sort:"sort","double-tap":"doubleTap","molly-url":"mollyUrl","weather-mood":"weatherMood"};
 function sync(){Object.entries(map).forEach(([id,key])=>{const el=$(id);if(el){if(el.type==="checkbox")el.checked=!!prefs[key];else el.value=prefs[key]??""}});$("text-scale-value").textContent=prefs.textScale+"%";$("icon-size-value").textContent=prefs.iconSize+" px";$("grid-gap-value").textContent=prefs.gridGap+" px"}
