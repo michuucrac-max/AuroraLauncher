@@ -100,13 +100,13 @@ $("wallpaper-file").addEventListener("change",e=>{
  if(file.type.startsWith("video/")){
    const video=$("wallpaper-video");video.src=URL.createObjectURL(file);video.hidden=false;video.play().catch(()=>{});document.body.classList.add("video-wallpaper");prefs.wallpaperData="";prefs.wallpaperUrl="";save();$("saved-indicator").textContent="Video wallpaper active for this session";return;
  }
- if(file.size>1800000){$("saved-indicator").textContent="Image too large (max 1.8 MB)";return}
+ if(file.size>1100000){$("saved-indicator").textContent="Image too large (max 1.1 MB)";return}
  const reader=new FileReader();reader.onload=()=>{prefs.wallpaperData=String(reader.result);prefs.wallpaperUrl="";$("wallpaper-url").value="";$("wallpaper-video").hidden=true;document.body.classList.remove("video-wallpaper");apply();save()};reader.readAsDataURL(file)
 });
 $("dynamic-images").addEventListener("change",e=>{
  const files=Array.from(e.target.files||[]).slice(0,4);if(!files.length)return;
- Promise.all(files.map(file=>new Promise(resolve=>{if(file.size>1400000){resolve(null);return}const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>resolve(null);r.readAsDataURL(file)}))).then(items=>{
- const valid=items.filter(Boolean);if(!valid.length){$("saved-indicator").textContent="Choose images under 1.4 MB each";return}
+ Promise.all(files.map(file=>new Promise(resolve=>{if(file.size>450000){resolve(null);return}const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>resolve(null);r.readAsDataURL(file)}))).then(items=>{
+ const valid=items.filter(Boolean);if(!valid.length){$("saved-indicator").textContent="Choose images under 450 KB each";return}
  prefs.dynamicImages=valid; prefs.wallpaper="dynamic";apply();save();$("saved-indicator").textContent="Dynamic images saved in time order"
  })
 });
@@ -117,7 +117,7 @@ const launcher=$("launcher");
 launcher.addEventListener("touchstart",e=>{if(e.touches.length===1)touch={x:e.touches[0].clientX,y:e.touches[0].clientY,at:Date.now(),top:e.touches[0].clientY<115}},{passive:true});
 launcher.addEventListener("touchend",e=>{
  if(!touch||e.changedTouches.length!==1)return;
- const dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y,fromTop=touch.top;touch=null;
+ const dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y,fromTop=touch.top,startX=touch.x;touch=null;
  if(Math.max(Math.abs(dx),Math.abs(dy))<48)return;
  if(Math.abs(dx)>Math.abs(dy)){
    if(drawer.classList.contains("open")){if(dx<0)hideNews();return}
