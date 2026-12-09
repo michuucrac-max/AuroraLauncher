@@ -1,133 +1,68 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f5f7">
-  <meta name="color-scheme" content="light dark">
-  <title>Aurora Launcher</title>
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/home.css">
-  <link rel="stylesheet" href="css/settings.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7"><meta name="color-scheme" content="light dark">
+<title>Aurora Launcher</title>
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/home.css"><link rel="stylesheet" href="css/settings.css">
 </head>
 <body>
-  <main class="launcher" id="launcher">
-    <header class="topbar">
-      <span class="brand">aurora</span>
-      <div class="topbar-actions">
-        <button class="icon-button" id="refresh-button" type="button" aria-label="Refresh applications" title="Refresh applications">↻</button>
-        <button class="icon-button settings-trigger" id="settings-open" type="button" aria-label="Customize Aurora" title="Customize Aurora">⚙</button>
-      </div>
-    </header>
-
-    <section class="screen active" id="home-screen" data-screen="home">
-      <section class="welcome" aria-label="Date and time" id="welcome">
-        <p class="date" id="date">Loading date</p>
-        <h1 class="clock" id="clock">--:--</h1>
-        <p class="greeting" id="greeting">A little space for everything.</p>
-      </section>
-      <section class="home-shortcuts">
-        <div class="section-heading"><h2>Favorites</h2><span class="muted">Your everyday apps</span></div>
-        <div id="favorite-grid" class="app-grid compact-grid" aria-live="polite">
-          <p class="empty-state">Loading your favorites…</p>
-        </div>
-      </section>
-      <div class="home-hint">Swipe up for all apps · Swipe left for updates</div>
-    </section>
-
-    <section class="screen" id="apps-screen" data-screen="apps" aria-label="Application drawer">
-      <div class="screen-title"><div><p class="eyebrow">YOUR LIBRARY</p><h1>All apps</h1></div><span id="app-count" class="muted">Loading</span></div>
-      <section class="search-wrap" id="search-section" aria-label="Application search">
-        <span class="search-icon" aria-hidden="true">⌕</span>
-        <input id="app-search" type="search" placeholder="Search apps" autocomplete="off" spellcheck="false">
-      </section>
-      <div id="app-grid" class="app-grid" aria-live="polite">
-        <p class="empty-state">Loading your applications…</p>
-      </div>
-    </section>
-
-    <section class="screen" id="news-screen" data-screen="news" aria-label="News and updates">
-      <div class="screen-title"><div><p class="eyebrow">THE LATEST</p><h1>Discover</h1></div></div>
-      <article class="news-card featured-news">
-        <p class="eyebrow">FROM AURORA</p>
-        <h2>A calmer space for your everyday apps.</h2>
-        <p>Aurora is growing. Personalize your home screen, organize your apps and make the launcher feel like yours.</p>
-      </article>
-      <article class="news-card molly-news">
-        <p class="eyebrow">MOLLY · COMMUNITY</p>
-        <h2>Molly's Heaven</h2>
-        <p>Keep your community close. Open the Molly website from Aurora by adding its address in settings when the web app integration is available.</p>
-      </article>
-      <p class="news-footnote">News cards will become configurable in a future update.</p>
-    </section>
-
-    <nav class="page-nav" aria-label="Main navigation">
-      <button class="page-tab active" data-go="home" type="button"><span aria-hidden="true">⌂</span><small>Home</small></button>
-      <button class="page-tab" data-go="apps" type="button"><span aria-hidden="true">▦</span><small>Apps</small></button>
-      <button class="page-tab" data-go="news" type="button"><span aria-hidden="true">◷</span><small>News</small></button>
-    </nav>
-
-    <footer class="footer">
-      <span>Aurora Launcher <span class="footer-dot">·</span> 0.2.1</span>
-      <span id="status">Ready</span>
-    </footer>
-  </main>
-
-  <div class="settings-backdrop" id="settings-backdrop" hidden>
-    <section class="settings-panel glass-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-      <header class="settings-header">
-        <div><p class="eyebrow">MAKE IT YOURS</p><h2 id="settings-title">Aurora settings</h2></div>
-        <button class="icon-button" id="settings-close" type="button" aria-label="Close settings">×</button>
-      </header>
-      <nav class="settings-tabs" aria-label="Settings categories">
-        <button class="settings-tab active" data-tab="appearance" type="button">Appearance</button>
-        <button class="settings-tab" data-tab="layout" type="button">Layout</button>
-        <button class="settings-tab" data-tab="apps" type="button">Apps</button>
-      </nav>
-      <div class="settings-content">
-        <section class="settings-page active" data-page="appearance">
-          <div class="setting-group">
-            <h3>Atmosphere</h3>
-            <label class="setting-row"><span>Color theme</span><select id="theme"><option value="system">Follow device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
-            <label class="setting-row"><span>Glass background</span><select id="wallpaper"><option value="mist">Soft mist</option><option value="lavender">Lavender haze</option><option value="ocean">Blue hour</option><option value="rose">Rose glow</option><option value="midnight">Midnight</option></select></label>
-            <label class="setting-row"><span>Accent color</span><input id="accent" type="color" value="#9a8bd0" aria-label="Accent color"></label>
-          </div>
-          <div class="setting-group">
-            <h3>Typography</h3>
-            <label class="setting-row"><span>Font family</span><select id="font"><option value="system">System</option><option value="rounded">Rounded</option><option value="serif">Serif</option><option value="mono">Monospace</option></select></label>
-            <label class="setting-row"><span>Text size <output id="text-scale-value">100%</output></span><input id="text-scale" type="range" min="85" max="125" step="5" value="100"></label>
-            <label class="setting-row"><span>Font weight</span><select id="font-weight"><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semibold</option></select></label>
-          </div>
-          <div class="setting-group">
-            <h3>Clock</h3>
-            <label class="setting-row"><span>Time format</span><select id="time-format"><option value="24">24-hour</option><option value="12">12-hour</option></select></label>
-            <label class="setting-row"><span>Show date</span><input id="show-date" type="checkbox" checked></label>
-            <label class="setting-row"><span>Show clock</span><input id="show-clock" type="checkbox" checked></label>
-          </div>
-        </section>
-        <section class="settings-page" data-page="layout">
-          <div class="setting-group">
-            <h3>Home screen</h3>
-            <label class="setting-row"><span>App columns</span><select id="columns"><option value="3">3 columns</option><option value="4">4 columns</option><option value="5">5 columns</option><option value="6">6 columns</option></select></label>
-            <label class="setting-row"><span>Icon size <output id="icon-size-value">56 px</output></span><input id="icon-size" type="range" min="42" max="76" step="2" value="56"></label>
-            <label class="setting-row"><span>Grid spacing <output id="grid-gap-value">18 px</output></span><input id="grid-gap" type="range" min="8" max="30" step="2" value="18"></label>
-            <label class="setting-row"><span>Show app names</span><input id="show-labels" type="checkbox" checked></label>
-            <label class="setting-row"><span>Show search bar</span><input id="show-search" type="checkbox" checked></label>
-            <label class="setting-row"><span>Greeting</span><input id="greeting-text" type="text" maxlength="48" value="A little space for everything."></label>
-          </div>
-        </section>
-        <section class="settings-page" data-page="apps">
-          <div class="setting-group">
-            <h3>App organization</h3>
-            <label class="setting-row"><span>Sort applications</span><select id="sort"><option value="alpha">Alphabetical</option><option value="favorites">Favorites first</option></select></label>
-            <p class="settings-hint">Choose which apps appear in your library and mark your favorites for the home screen.</p>
-            <div class="app-preferences" id="app-preferences"><p class="settings-hint">Your apps will appear here when loaded.</p></div>
-          </div>
-        </section>
-      </div>
-      <footer class="settings-footer"><button class="text-button" id="settings-reset" type="button">Reset defaults</button><span class="saved-indicator" id="saved-indicator">Saved on this device</span></footer>
-    </section>
-  </div>
-  <script src="js/app.js"></script>
-</body>
-</html>
+<main class="launcher" id="launcher">
+<header class="topbar"><span class="brand">aurora</span><div class="topbar-actions"><button class="icon-button" id="refresh-button" aria-label="Refresh apps">↻</button><button class="icon-button settings-trigger" id="settings-open" aria-label="Settings">⚙</button></div></header>
+<section class="screen active" id="home-screen" data-screen="home">
+<section class="welcome" id="welcome"><p class="date" id="date"></p><h1 class="clock" id="clock">--:--</h1><p class="greeting" id="greeting">A little space for everything.</p></section>
+<section class="home-shortcuts"><div class="section-heading"><h2 data-i18n="favorites">Favorites</h2><span class="muted" data-i18n="everyday">Your everyday apps</span></div><div id="favorite-grid" class="app-grid compact-grid"></div></section>
+<section class="quick-links"><button id="molly-open" class="quick-link" type="button"><span class="quick-icon">M</span><span><b>Molly</b><small data-i18n="mollyLink">Community and website</small></span><span class="quick-arrow">↗</span></button></section>
+<p class="home-hint" data-i18n="gestureHint">Swipe up for apps · Swipe down for web search · Swipe right for news</p>
+</section>
+<section class="screen" id="apps-screen" data-screen="apps" aria-label="Application drawer">
+<div class="screen-title"><div><p class="eyebrow" data-i18n="library">YOUR LIBRARY</p><h1 data-i18n="allApps">All apps</h1></div><span id="app-count" class="muted"></span></div>
+<div class="search-wrap" id="search-section"><span class="search-icon">⌕</span><input id="app-search" type="search" placeholder="Search apps" autocomplete="off"></div>
+<div class="category-strip" id="category-strip" aria-label="App categories"></div>
+<div id="app-grid" class="app-grid" aria-live="polite"></div>
+</section>
+<section class="screen" id="widgets-screen" data-screen="widgets" aria-label="Widgets">
+<div class="screen-title"><div><p class="eyebrow">YOUR SPACE</p><h1 data-i18n="widgets">Widgets</h1></div><span class="muted" data-i18n="widgetsSoon">Personal dashboard</span></div>
+<div class="widget-grid">
+<article class="widget-card clock-widget"><p class="eyebrow" data-i18n="localTime">LOCAL TIME</p><strong id="widget-clock">--:--</strong><span id="widget-date"></span></article>
+<article class="widget-card weather-widget"><p class="eyebrow" data-i18n="weather">WEATHER</p><strong id="weather-label">Weather</strong><span data-i18n="weatherSetup">Weather provider can be connected in a later update.</span></article>
+<article class="widget-card molly-widget"><p class="eyebrow">MOLLY</p><strong>Molly's Heaven</strong><span data-i18n="mollyWidget">Your community, one tap away.</span><button id="molly-widget-open" type="button" data-i18n="openWebsite">Open website</button></article>
+</div>
+</section>
+<aside class="news-drawer" id="news-drawer" aria-label="News panel" aria-hidden="true">
+<header class="news-header"><div><p class="eyebrow" data-i18n="latest">THE LATEST</p><h2 data-i18n="discover">Discover</h2></div><button id="news-close" class="icon-button" aria-label="Close news">×</button></header>
+<article class="news-card featured-news"><p class="eyebrow">AURORA</p><h2 data-i18n="auroraNewsTitle">A calmer space for your everyday apps.</h2><p data-i18n="auroraNewsBody">Personalize your home screen, organize your apps and make the launcher feel like yours.</p></article>
+<article class="news-card molly-news"><p class="eyebrow">MOLLY · COMMUNITY</p><h2>Molly's Heaven</h2><p data-i18n="mollyNewsBody">Updates and information from the Molly community.</p><button id="molly-news-open" class="news-link" type="button" data-i18n="openWebsite">Open website</button></article>
+</aside>
+<section class="web-search-panel" id="web-search-panel" hidden><form id="web-search-form"><label for="web-search-input" data-i18n="searchWeb">Search the web</label><div class="web-search-row"><input id="web-search-input" type="search" placeholder="Search anything…"><button type="submit" aria-label="Search">↗</button></div><select id="search-engine" aria-label="Search engine"><option value="https://www.google.com/search?q=">Google</option><option value="https://www.bing.com/search?q=">Bing</option><option value="https://duckduckgo.com/?q=">DuckDuckGo</option></select></form></section>
+<nav class="page-nav" aria-label="Main navigation">
+<button class="page-tab active" data-go="home" type="button"><span>⌂</span><small data-i18n="home">Home</small></button>
+<button class="page-tab" data-go="apps" type="button"><span>▦</span><small data-i18n="drawer">Drawer</small></button>
+<button class="page-tab" data-go="widgets" type="button"><span>▤</span><small data-i18n="widgets">Widgets</small></button>
+</nav>
+<footer class="footer"><span>Aurora Launcher · 0.3.0</span><span id="status">Ready</span></footer>
+</main>
+<div class="settings-backdrop" id="settings-backdrop" hidden><section class="settings-panel glass-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+<header class="settings-header"><div><p class="eyebrow">MAKE IT YOURS</p><h2 id="settings-title">Aurora settings</h2></div><button class="icon-button" id="settings-close" aria-label="Close settings">×</button></header>
+<nav class="settings-tabs"><button class="settings-tab active" data-tab="appearance">Appearance</button><button class="settings-tab" data-tab="layout">Layout</button><button class="settings-tab" data-tab="apps">Apps</button><button class="settings-tab" data-tab="general">General</button></nav>
+<div class="settings-content">
+<section class="settings-page active" data-page="appearance">
+<div class="setting-group"><h3>Atmosphere</h3>
+<label class="setting-row"><span>Language</span><select id="language"><option value="en">English</option><option value="es">Español</option></select></label>
+<label class="setting-row"><span>Color theme</span><select id="theme"><option value="system">Follow device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<label class="setting-row"><span>Glass background</span><select id="wallpaper"><option value="mist">Soft mist</option><option value="lavender">Lavender haze</option><option value="ocean">Blue hour</option><option value="rose">Rose glow</option><option value="midnight">Midnight</option><option value="dynamic">Dynamic · time of day</option></select></label>
+<label class="setting-row"><span>Accent color</span><input id="accent" type="color" value="#9a8bd0"></label>
+<label class="setting-row"><span>Custom background URL</span><input id="wallpaper-url" type="url" placeholder="https://…"></label>
+<label class="setting-row"><span>Background image file</span><input id="wallpaper-file" type="file" accept="image/*"></label>
+<label class="setting-row"><span>Background fit</span><select id="wallpaper-fit"><option value="cover">Cover</option><option value="contain">Contain</option><option value="fill">Stretch</option></select></label>
+</div>
+<div class="setting-group"><h3>Typography</h3><label class="setting-row"><span>Font family</span><select id="font"><option value="system">System</option><option value="rounded">Rounded</option><option value="serif">Serif</option><option value="mono">Monospace</option></select></label><label class="setting-row"><span>Text size <output id="text-scale-value">100%</output></span><input id="text-scale" type="range" min="85" max="125" step="5" value="100"></label><label class="setting-row"><span>Font weight</span><select id="font-weight"><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semibold</option></select></label></div>
+<div class="setting-group"><h3>Clock</h3><label class="setting-row"><span>Time format</span><select id="time-format"><option value="24">24-hour</option><option value="12">12-hour</option></select></label><label class="setting-row"><span>Show date</span><input id="show-date" type="checkbox" checked></label><label class="setting-row"><span>Show clock</span><input id="show-clock" type="checkbox" checked></label></div>
+</section>
+<section class="settings-page" data-page="layout"><div class="setting-group"><h3>Home screen</h3><label class="setting-row"><span>App columns</span><select id="columns"><option value="3">3 columns</option><option value="4">4 columns</option><option value="5">5 columns</option><option value="6">6 columns</option></select></label><label class="setting-row"><span>Icon size <output id="icon-size-value">56 px</output></span><input id="icon-size" type="range" min="42" max="76" step="2" value="56"></label><label class="setting-row"><span>Grid spacing <output id="grid-gap-value">18 px</output></span><input id="grid-gap" type="range" min="8" max="30" step="2" value="18"></label><label class="setting-row"><span>Show app names</span><input id="show-labels" type="checkbox" checked></label><label class="setting-row"><span>Greeting</span><input id="greeting-text" type="text" maxlength="48"></label><label class="setting-row"><span>Require double tap to open apps</span><input id="double-tap" type="checkbox"></label></div></section>
+<section class="settings-page" data-page="apps"><div class="setting-group"><h3>App organization</h3><label class="setting-row"><span>Sort applications</span><select id="sort"><option value="alpha">Alphabetical</option><option value="favorites">Favorites first</option></select></label><p class="settings-hint">Change an app's display name, icon URL, visibility and favorites.</p><div class="app-preferences" id="app-preferences"></div></div></section>
+<section class="settings-page" data-page="general"><div class="setting-group"><h3>Web integrations</h3><label class="setting-row"><span>Molly website URL</span><input id="molly-url" type="url" placeholder="https://…"></label><p class="settings-hint">Use a full HTTPS address. Links open in your browser.</p></div><div class="setting-group"><h3>Dynamic background</h3><label class="setting-row"><span>Weather mood</span><select id="weather-mood"><option value="auto">Time of day</option><option value="sunny">Sunny</option><option value="cloudy">Cloudy</option><option value="rainy">Rainy</option><option value="night">Night</option></select></label><p class="settings-hint">Automatic live weather needs a weather service and location permission. This selector lets you preview a mood without sharing your location.</p></div></section>
+</div><footer class="settings-footer"><button class="text-button" id="settings-reset">Reset defaults</button><span class="saved-indicator" id="saved-indicator">Saved on this device</span></footer>
+</section></div>
+<script src="js/app.js"></script>
+</body></html>
