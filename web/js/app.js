@@ -62,16 +62,17 @@ function renderCategories(){
 function renderApps(){const q=search.value.trim().toLocaleLowerCase();let list=visibleApps().filter(a=>(category==="All"||a.category===category)&&a.label.toLocaleLowerCase().includes(q));list.sort((a,b)=>prefs.sort==="favorites"?(Number(prefs.favorites.includes(b.packageName))-Number(prefs.favorites.includes(a.packageName))||a.label.localeCompare(b.label)):a.label.localeCompare(b.label));$("app-count").textContent=String(list.length);const frag=document.createDocumentFragment();if(!list.length){const p=document.createElement("p");p.className="empty-state";p.textContent=tr("noApps");frag.append(p)}else list.forEach(a=>frag.append(appButton(a)));grid.replaceChildren(frag)}
 function renderAppPreferences(){
  const host=$("app-preferences");host.replaceChildren();
- visibleApps().forEach(app=>{
+ apps.map(appData).forEach(app=>{
  const row=document.createElement("div");row.className="app-edit-row";
  const name=document.createElement("input");name.type="text";name.value=app.label;name.placeholder="Display name";name.setAttribute("aria-label","Display name for "+app.label);
  const icon=document.createElement("input");icon.type="url";icon.value=app.icon;icon.placeholder="Icon image URL";icon.setAttribute("aria-label","Icon URL for "+app.label);
  const fav=document.createElement("button");fav.type="button";fav.className="favorite-toggle";fav.textContent=prefs.favorites.includes(app.packageName)?"★":"☆";
  fav.addEventListener("click",()=>{prefs.favorites=prefs.favorites.includes(app.packageName)?prefs.favorites.filter(x=>x!==app.packageName):[...prefs.favorites,app.packageName];save();renderAppPreferences();renderHome()});
  const hide=document.createElement("button");hide.type="button";hide.className="favorite-toggle";hide.textContent="−";hide.title="Hide app";hide.addEventListener("click",()=>{prefs.hiddenApps=[...prefs.hiddenApps,app.packageName];save();renderAll()});
- const saveRow=()=>{prefs.appOverrides[app.packageName]={...(prefs.appOverrides[app.packageName]||{}),name:name.value.trim()||app.label,icon:icon.value.trim()};save();renderAll()};
- name.addEventListener("change",saveRow);icon.addEventListener("change",saveRow);
- row.append(name,icon,fav,hide);host.append(row);
+ const categorySelect=document.createElement("select");categorySelect.setAttribute("aria-label","App category");["Social","Games","Productivity","Media","Other"].forEach(cat=>{const opt=document.createElement("option");opt.value=cat;opt.textContent=cat;opt.selected=app.category===cat;categorySelect.append(opt)});
+ const saveRow=()=>{prefs.appOverrides[app.packageName]={...(prefs.appOverrides[app.packageName]||{}),name:name.value.trim()||app.label,icon:icon.value.trim(),category:categorySelect.value};save();renderAll()};
+ name.addEventListener("change",saveRow);icon.addEventListener("change",saveRow);categorySelect.addEventListener("change",saveRow);
+ row.append(name,icon,categorySelect,fav,hide);host.append(row);
  });
 }
 function renderAll(){renderCategories();renderApps();renderHome();renderAppPreferences()}
