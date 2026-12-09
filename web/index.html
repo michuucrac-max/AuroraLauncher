@@ -7,8 +7,8 @@
 <link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/home.css"><link rel="stylesheet" href="css/settings.css">
 </head>
 <body>
-<main class="launcher" id="launcher">
-<header class="topbar"><span class="brand">aurora</span><div class="topbar-actions"><button class="icon-button" id="refresh-button" aria-label="Refresh apps">↻</button><button class="icon-button settings-trigger" id="settings-open" aria-label="Settings">⚙</button></div></header>
+<video id="wallpaper-video" class="wallpaper-video" muted playsinline loop></video><main class="launcher" id="launcher">
+<header class="topbar"><span class="brand">aurora</span><div class="topbar-actions"><button class="icon-button" id="news-open" aria-label="News">◷</button><button class="icon-button" id="refresh-button" aria-label="Refresh apps">↻</button><button class="icon-button settings-trigger" id="settings-open" aria-label="Molly Config">⚙</button></div></header>
 <section class="screen active" id="home-screen" data-screen="home">
 <section class="welcome" id="welcome"><p class="date" id="date"></p><h1 class="clock" id="clock">--:--</h1><p class="greeting" id="greeting">A little space for everything.</p></section>
 <section class="home-shortcuts"><div class="section-heading"><h2 data-i18n="favorites">Favorites</h2><span class="muted" data-i18n="everyday">Your everyday apps</span></div><div id="favorite-grid" class="app-grid compact-grid"></div></section>
@@ -16,10 +16,9 @@
 <p class="home-hint" data-i18n="gestureHint">Swipe up for apps · Swipe down for web search · Swipe right for news</p>
 </section>
 <section class="screen" id="apps-screen" data-screen="apps" aria-label="Application drawer">
-<div class="screen-title"><div><p class="eyebrow" data-i18n="library">YOUR LIBRARY</p><h1 data-i18n="allApps">All apps</h1></div><span id="app-count" class="muted"></span></div>
-<div class="search-wrap" id="search-section"><span class="search-icon">⌕</span><input id="app-search" type="search" placeholder="Search apps" autocomplete="off"></div>
+<div class="drawer-search-dock" id="drawer-search-dock"><div class="search-wrap" id="search-section"><span class="search-icon">⌕</span><input id="app-search" type="search" placeholder="Search apps" autocomplete="off"></div>
 <div class="category-strip" id="category-strip" aria-label="App categories"></div>
-<div id="app-grid" class="app-grid" aria-live="polite"></div>
+<button id="drawer-search-close" class="search-close" type="button" aria-label="Close search">×</button></div><div class="screen-title"><div><p class="eyebrow" data-i18n="library">YOUR LIBRARY</p><h1 data-i18n="allApps">All apps</h1></div><span id="app-count" class="muted"></span></div><div class="drawer-content"><div id="app-grid" class="app-grid" aria-live="polite"></div><div class="scroll-rail" id="scroll-rail"><span id="scroll-thumb"></span></div></div>
 </section>
 <section class="screen" id="widgets-screen" data-screen="widgets" aria-label="Widgets">
 <div class="screen-title"><div><p class="eyebrow">YOUR SPACE</p><h1 data-i18n="widgets">Widgets</h1></div><span class="muted" data-i18n="widgetsSoon">Personal dashboard</span></div>
@@ -43,7 +42,7 @@
 <footer class="footer"><span>Aurora Launcher · 0.3.0</span><span id="status">Ready</span></footer>
 </main>
 <div class="settings-backdrop" id="settings-backdrop" hidden><section class="settings-panel glass-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-<header class="settings-header"><div><p class="eyebrow">MAKE IT YOURS</p><h2 id="settings-title">Aurora settings</h2></div><button class="icon-button" id="settings-close" aria-label="Close settings">×</button></header>
+<header class="settings-header"><div><p class="eyebrow">MOLLY · CONFIGURATION</p><h2 id="settings-title">Molly Config</h2></div><button class="icon-button" id="settings-close" aria-label="Close settings">×</button></header>
 <nav class="settings-tabs"><button class="settings-tab active" data-tab="appearance">Appearance</button><button class="settings-tab" data-tab="layout">Layout</button><button class="settings-tab" data-tab="apps">Apps</button><button class="settings-tab" data-tab="general">General</button></nav>
 <div class="settings-content">
 <section class="settings-page active" data-page="appearance">
@@ -53,8 +52,8 @@
 <label class="setting-row"><span>Glass background</span><select id="wallpaper"><option value="mist">Soft mist</option><option value="lavender">Lavender haze</option><option value="ocean">Blue hour</option><option value="rose">Rose glow</option><option value="midnight">Midnight</option><option value="dynamic">Dynamic · time of day</option></select></label>
 <label class="setting-row"><span>Accent color</span><input id="accent" type="color" value="#9a8bd0"></label>
 <label class="setting-row"><span>Custom background URL</span><input id="wallpaper-url" type="url" placeholder="https://…"></label>
-<label class="setting-row"><span>Background image file</span><input id="wallpaper-file" type="file" accept="image/*"></label>
-<label class="setting-row"><span>Background fit</span><select id="wallpaper-fit"><option value="cover">Cover</option><option value="contain">Contain</option><option value="fill">Stretch</option></select></label>
+<label class="setting-row"><span>Background image file</span><input id="wallpaper-file" type="file" accept="image/*,video/*" multiple></label>
+<label class="setting-row"><span>Dynamic image set (morning, day, sunset, night)</span><input id="dynamic-images" type="file" accept="image/*" multiple></label><label class="setting-row"><span>Background fit</span><select id="wallpaper-fit"><option value="cover">Cover</option><option value="contain">Contain</option><option value="fill">Stretch</option></select></label>
 </div>
 <div class="setting-group"><h3>Typography</h3><label class="setting-row"><span>Font family</span><select id="font"><option value="system">System</option><option value="rounded">Rounded</option><option value="serif">Serif</option><option value="mono">Monospace</option></select></label><label class="setting-row"><span>Text size <output id="text-scale-value">100%</output></span><input id="text-scale" type="range" min="85" max="125" step="5" value="100"></label><label class="setting-row"><span>Font weight</span><select id="font-weight"><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semibold</option></select></label></div>
 <div class="setting-group"><h3>Clock</h3><label class="setting-row"><span>Time format</span><select id="time-format"><option value="24">24-hour</option><option value="12">12-hour</option></select></label><label class="setting-row"><span>Show date</span><input id="show-date" type="checkbox" checked></label><label class="setting-row"><span>Show clock</span><input id="show-clock" type="checkbox" checked></label></div>
