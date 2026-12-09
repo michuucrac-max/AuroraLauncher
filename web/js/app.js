@@ -121,7 +121,6 @@
     activeScreen=screen;
     document.querySelectorAll(".screen").forEach(page=>page.classList.toggle("active",page.dataset.screen===screen));
     document.querySelectorAll(".page-tab").forEach(tab=>tab.classList.toggle("active",tab.dataset.go===screen));
-    if(screen==="apps")search.focus({preventScroll:true});
   }
   document.querySelectorAll(".page-tab").forEach(tab=>tab.addEventListener("click",()=>goTo(tab.dataset.go)));
   function syncControls(){
@@ -157,7 +156,7 @@
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!backdrop.hidden)closeSettings();});
   document.querySelectorAll(".settings-tab").forEach(tab=>tab.addEventListener("click",()=>{
     document.querySelectorAll(".settings-tab").forEach(item=>item.classList.toggle("active",item===tab));
-    document.querySelectorAll(".settings-page").forEach(page=>page.classList.toggle("active",page.dataset.page===tab.dataset.page));
+    document.querySelectorAll(".settings-page").forEach(page=>page.classList.toggle("active",page.dataset.page===tab.dataset.tab));
   }));
   $("settings-reset").addEventListener("click",()=>{
     prefs={...defaults,hiddenApps:[],favorites:[]};syncControls();applyPreferences();savePreferences();renderAppPreferences();renderHome();renderApps();
