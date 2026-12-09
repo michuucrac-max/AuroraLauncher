@@ -122,7 +122,7 @@ const openWebSearch=()=>{$("web-search-panel").hidden=false;$("web-search-input"
 const backdrop=$("settings-backdrop");const openConfig=()=>{backdrop.hidden=false;renderAppPreferences()};$("settings-open").addEventListener("click",openConfig);$("aurora-config-open").addEventListener("click",openConfig);$("settings-close").addEventListener("click",()=>backdrop.hidden=true);backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.hidden=true});document.addEventListener("keydown",e=>{if(e.key==="Escape"){backdrop.hidden=true;hideNews();$("web-search-panel").hidden=true}});
 document.querySelectorAll(".settings-tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".settings-tab").forEach(x=>x.classList.toggle("active",x===tab));document.querySelectorAll(".settings-page").forEach(x=>x.classList.toggle("active",x.dataset.page===tab.dataset.tab))}));
 const map={language:"language",theme:"theme",wallpaper:"wallpaper",accent:"accent","wallpaper-fit":"wallpaperFit","icon-style":"iconStyle",font:"font","text-scale":"textScale","font-weight":"fontWeight","time-format":"timeFormat","show-date":"showDate","show-clock":"showClock",columns:"columns","icon-size":"iconSize","grid-gap":"gridGap","show-labels":"showLabels","greeting-text":"greeting",sort:"sort","double-tap":"doubleTap","molly-url":"mollyUrl","weather-mood":"weatherMood"};
-function sync(){Object.entries(map).forEach(([id,key])=>{const el=$(id);if(el){if(el.type==="checkbox")el.checked=!!prefs[key];else el.value=prefs[key]??""}});$("text-scale-value").textContent=prefs.textScale+"%";$("icon-size-value").textContent=prefs.iconSize+" px";$("grid-gap-value").textContent=prefs.gridGap+" px"}
+function sync(){Object.entries(map).forEach(([id,key])=>{const el=$(id);if(el){if(el.type==="checkbox")el.checked=!!prefs[key];else el.value=prefs[key]??""}});$("wallpaper-url").value=prefs.wallpaperUrl||"";$("text-scale-value").textContent=prefs.textScale+"%";$("icon-size-value").textContent=prefs.iconSize+" px";$("grid-gap-value").textContent=prefs.gridGap+" px"}
 Object.entries(map).forEach(([id,key])=>$(id).addEventListener("input",e=>{const el=e.currentTarget;prefs[key]=el.type==="checkbox"?el.checked:(["textScale","iconSize","gridGap","columns"].includes(key)?Number(el.value):el.value);if(id==="text-scale")$("text-scale-value").textContent=prefs.textScale+"%";if(id==="icon-size")$("icon-size-value").textContent=prefs.iconSize+" px";if(id==="grid-gap")$("grid-gap-value").textContent=prefs.gridGap+" px";apply();save();if(key==="language")renderAll()}));
 function detectMediaType(raw){
  try{const path=new URL(raw,location.href).pathname.toLowerCase();if(/\.(mp4|webm|ogv|mov|m4v|m3u8)$/.test(path))return "video";if(/\.(gif|apng|png|jpe?g|webp|avif|bmp|svg)$/.test(path))return "image"}catch(_){}
@@ -139,12 +139,13 @@ $("wallpaper-file").addEventListener("change",e=>{
 });
 $("dynamic-images").addEventListener("change",e=>{
  const files=Array.from(e.target.files||[]).slice(0,4);if(!files.length)return;
+ if(wallpaperObjectUrl){URL.revokeObjectURL(wallpaperObjectUrl);wallpaperObjectUrl=""}prefs.wallpaperUrl="";prefs.wallpaperData="";prefs.wallpaperMediaType="image";$("wallpaper-url").value="";
  Promise.all(files.map(file=>new Promise(resolve=>{if(file.size>450000){resolve(null);return}const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>resolve(null);r.readAsDataURL(file)}))).then(items=>{
  const valid=items.filter(Boolean);if(!valid.length){$("saved-indicator").textContent="Choose images under 450 KB each";return}
  prefs.dynamicImages=valid; prefs.wallpaper="dynamic";apply();save();$("saved-indicator").textContent="Dynamic images saved in time order"
  })
 });
-$("settings-reset").addEventListener("click",()=>{prefs={...defaults};sync();apply();save();renderAll()});
+$("settings-reset").addEventListener("click",()=>{if(wallpaperObjectUrl){URL.revokeObjectURL(wallpaperObjectUrl);wallpaperObjectUrl=""}prefs={...defaults};sync();apply();save();renderAll()});
 function loadApps(){try{if(!window.AuroraAndroid){apps=[];$("status").textContent="Preview mode"}else{apps=JSON.parse(window.AuroraAndroid.getApps()).map(x=>({label:String(x.label||"App"),packageName:String(x.packageName||"")})).filter(x=>x.packageName);$("status").textContent="Apps loaded"}}catch(_){apps=[];$("status").textContent="Could not load apps"}renderAll()}
 $("refresh-button").addEventListener("click",loadApps);search.addEventListener("input",renderApps);
 const launcher=$("launcher");
