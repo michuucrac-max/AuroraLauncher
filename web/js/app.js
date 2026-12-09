@@ -55,7 +55,7 @@ function classify(app){
  if(/calendar|clock|calculator|file|drive|docs|office|note|mail|gmail|settings|browser/.test(s))return "Productivity";
  return "Other";
 }
-function appData(app){const o=prefs.appOverrides[app.packageName]||{};return {...app,label:o.name||app.label,icon:o.icon||"",category:o.category||classify(app)}}
+function appData(app){const o=prefs.appOverrides[app.packageName]||{};return {...app,label:o.name||app.label,icon:o.icon||app.icon||"",category:o.category||classify(app)}}
 function visibleApps(){return apps.filter(a=>!prefs.hiddenApps.includes(a.packageName)).map(appData)}
 function openExternal(url){try{if(window.AuroraAndroid&&window.AuroraAndroid.openExternal(url))return true;window.open(url,"_blank","noopener");return true}catch(_){return false}}
 function launch(app){
@@ -84,22 +84,24 @@ function renderAppPreferences(){
  apps.map(appData).forEach(app=>{
  const row=document.createElement("div");row.className="app-edit-row";
  const name=document.createElement("input");name.type="text";name.value=app.label;name.placeholder="Display name";name.setAttribute("aria-label","Display name for "+app.label);
- const icon=document.createElement("input");icon.type="url";icon.value=app.icon;icon.placeholder="Icon image URL";icon.setAttribute("aria-label","Icon URL for "+app.label);
+ const icon=document.createElement("input");icon.type="url";icon.value=(prefs.appOverrides[app.packageName]||{}).icon||"";icon.placeholder="Cover image URL";icon.setAttribute("aria-label","Cover image URL for "+app.label);
+ const coverFile=document.createElement("input");coverFile.type="file";coverFile.accept="image/*";coverFile.setAttribute("aria-label","Upload app cover for "+app.label);
+ coverFile.addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(file.size>500000){$("saved-indicator").textContent="Cover image must be under 500 KB";return}const reader=new FileReader();reader.onload=()=>{prefs.appOverrides[app.packageName]={...(prefs.appOverrides[app.packageName]||{}),icon:String(reader.result)};save();renderAll();renderAppPreferences()};reader.readAsDataURL(file)});
  const fav=document.createElement("button");fav.type="button";fav.className="favorite-toggle";fav.textContent=prefs.favorites.includes(app.packageName)?"★":"☆";
  fav.addEventListener("click",()=>{prefs.favorites=prefs.favorites.includes(app.packageName)?prefs.favorites.filter(x=>x!==app.packageName):[...prefs.favorites,app.packageName];save();renderAppPreferences();renderHome()});
  const hide=document.createElement("button");hide.type="button";hide.className="favorite-toggle";const isHidden=prefs.hiddenApps.includes(app.packageName);hide.textContent=isHidden?"＋":"−";hide.title=isHidden?"Show app":"Hide app";hide.addEventListener("click",()=>{prefs.hiddenApps=isHidden?prefs.hiddenApps.filter(x=>x!==app.packageName):[...prefs.hiddenApps,app.packageName];save();renderAll()});
  const categorySelect=document.createElement("select");categorySelect.setAttribute("aria-label","App category");["Social","Games","Productivity","Media","Other"].forEach(cat=>{const opt=document.createElement("option");opt.value=cat;opt.textContent=cat;opt.selected=app.category===cat;categorySelect.append(opt)});
- const saveRow=()=>{prefs.appOverrides[app.packageName]={...(prefs.appOverrides[app.packageName]||{}),name:name.value.trim()||app.label,icon:icon.value.trim(),category:categorySelect.value};save();renderAll()};
+ const saveRow=()=>{prefs.appOverrides[app.packageName]={...(prefs.appOverrides[app.packageName]||{}),name:name.value.trim()||app.label,icon:icon.value.trim()||((prefs.appOverrides[app.packageName]||{}).icon||""),category:categorySelect.value};save();renderAll()};
  name.addEventListener("change",saveRow);icon.addEventListener("change",saveRow);categorySelect.addEventListener("change",saveRow);
- row.append(name,icon,categorySelect,fav,hide);host.append(row);
+ row.append(name,icon,coverFile,categorySelect,fav,hide);host.append(row);
  });
 }
-function renderAll(){renderCategories();renderApps();renderHome();renderAppPreferences()}
+function renderAll(){renderCategories();renderApps();renderHome();renderAppPreferences();$("category-strip").closest(".screen")?.setAttribute("data-has-categories","true")}
 function go(screen){
  if(!["home","apps","news","widgets"].includes(screen)||screen===active)return;
  const old=active;
  const vertical=(old==="home"&&screen==="apps")||(old==="apps"&&screen==="home");
- const forward=vertical?screen==="apps":((old==="home"&&screen==="news")||(old==="widgets"&&screen==="news"));
+ const forward=vertical?screen==="apps":((old==="home"&&screen==="news")||(old==="widgets"&&screen==="home"));
  const direction=forward?"next":"previous";
  active=screen;
  document.querySelectorAll(".screen").forEach(el=>{
@@ -108,10 +110,13 @@ function go(screen){
    el.dataset.axis=vertical?"vertical":"horizontal";
  });
  if(screen==="apps")$("apps-screen").scrollTop=0;
- document.querySelectorAll(".page-tab").forEach(el=>el.classList.toggle("active",el.dataset.go===screen));
+ document.querySelectorAll(".page-tab[data-go]").forEach(el=>el.classList.toggle("active",el.dataset.go===screen));
  syncRail();
 }
-document.querySelectorAll(".page-tab").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+document.querySelectorAll(".page-tab[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+document.querySelector('[data-action="web-search"]').addEventListener("click",openWebSearch);
+$("drawer-search-toggle").addEventListener("click",()=>{$("drawer-search-field").hidden=false;$("app-search").focus()});
+$("drawer-search-close").addEventListener("click",()=>{$("drawer-search-field").hidden=true;search.value="";renderApps()});
 function showNews(){drawer.classList.add("open");drawer.setAttribute("aria-hidden","false")}
 function hideNews(){drawer.classList.remove("open");drawer.setAttribute("aria-hidden","true")}
 $("news-close").addEventListener("click",hideNews);$("news-open").addEventListener("click",showNews);
@@ -157,11 +162,10 @@ launcher.addEventListener("touchend",e=>{
  if(!$("web-search-panel").hidden){if(dy<0)closeWebSearch();return}
  if(Math.abs(dx)>Math.abs(dy)){
    if(drawer.classList.contains("open")){if(dx<0)hideNews();return}
-   if(dx>0&&active==="home")go("news");
-   else if(dx<0&&active==="home")go("widgets");
-   else if(dx<0&&active==="news")go("widgets");
-   else if(dx>0&&active==="widgets")go("news");
-   else if(dx>0&&active==="apps")go("home");
+   if(dx<0&&active==="home")go("news");
+   else if(dx>0&&active==="home")go("widgets");
+   else if(dx>0&&active==="news")go("home");
+   else if(dx<0&&active==="widgets")go("home");
  }else if(dy<0&&active==="home")go("apps");
  else if(dy>0&&active==="apps")go("home");
  else if(dy>0&&active==="home")openWebSearch()
