@@ -91,7 +91,8 @@ $("news-close").addEventListener("click",hideNews);$("news-open").addEventListen
 function openMolly(){if(!prefs.mollyUrl){$("settings-backdrop").hidden=false;document.querySelector('[data-tab="general"]').click();$("molly-url").focus();return}openExternal(prefs.mollyUrl)}
 ["molly-open","molly-widget-open","molly-news-open","molly-info-open"].forEach(id=>$(id).addEventListener("click",openMolly));
 $("web-search-form").addEventListener("submit",e=>{e.preventDefault();const q=$("web-search-input").value.trim();if(!q){$("web-search-input").placeholder=tr("searchPrompt");return}openExternal($("search-engine").value+encodeURIComponent(q));$("web-search-panel").hidden=true});
-const openWebSearch=()=>{$("web-search-panel").hidden=false;$("web-search-input").focus()};$("web-search-open").addEventListener("click",openWebSearch);\nconst backdrop=$("settings-backdrop");const openConfig=()=>{backdrop.hidden=false;renderAppPreferences()};$("settings-open").addEventListener("click",openConfig);$("aurora-config-open").addEventListener("click",openConfig);$("settings-close").addEventListener("click",()=>backdrop.hidden=true);backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.hidden=true});document.addEventListener("keydown",e=>{if(e.key==="Escape"){backdrop.hidden=true;hideNews();$("web-search-panel").hidden=true}});
+const openWebSearch=()=>{$("web-search-panel").hidden=false;$("web-search-input").focus()};$("web-search-open").addEventListener("click",openWebSearch);
+const backdrop=$("settings-backdrop");const openConfig=()=>{backdrop.hidden=false;renderAppPreferences()};$("settings-open").addEventListener("click",openConfig);$("aurora-config-open").addEventListener("click",openConfig);$("settings-close").addEventListener("click",()=>backdrop.hidden=true);backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.hidden=true});document.addEventListener("keydown",e=>{if(e.key==="Escape"){backdrop.hidden=true;hideNews();$("web-search-panel").hidden=true}});
 document.querySelectorAll(".settings-tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".settings-tab").forEach(x=>x.classList.toggle("active",x===tab));document.querySelectorAll(".settings-page").forEach(x=>x.classList.toggle("active",x.dataset.page===tab.dataset.tab))}));
 const map={language:"language",theme:"theme",wallpaper:"wallpaper",accent:"accent","wallpaper-url":"wallpaperUrl","wallpaper-fit":"wallpaperFit",font:"font","text-scale":"textScale","font-weight":"fontWeight","time-format":"timeFormat","show-date":"showDate","show-clock":"showClock",columns:"columns","icon-size":"iconSize","grid-gap":"gridGap","show-labels":"showLabels","greeting-text":"greeting",sort:"sort","double-tap":"doubleTap","molly-url":"mollyUrl","weather-mood":"weatherMood"};
 function sync(){Object.entries(map).forEach(([id,key])=>{const el=$(id);if(el){if(el.type==="checkbox")el.checked=!!prefs[key];else el.value=prefs[key]??""}});$("text-scale-value").textContent=prefs.textScale+"%";$("icon-size-value").textContent=prefs.iconSize+" px";$("grid-gap-value").textContent=prefs.gridGap+" px"}
@@ -122,13 +123,14 @@ launcher.addEventListener("touchend",e=>{
  if(Math.max(Math.abs(dx),Math.abs(dy))<48)return;
  if(Math.abs(dx)>Math.abs(dy)){
    if(drawer.classList.contains("open")){if(dx<0)hideNews();return}
-   if(dx>0&&active==="home")go("widgets");
-   else if(dx<0&&active==="widgets")go("home");
-   else if(dx<0&&active==="apps")go("widgets");
+   if(dx>0&&active==="home")go("news");
+   else if(dx<0&&active==="news")go("home");
    else if(dx>0&&active==="apps")go("home");
+   else if(dx<0&&active==="widgets")go("news");
+   else if(dx>0&&active==="widgets")go("home");
  }else if(dy<0&&active==="home")go("apps");
  else if(dy>0&&active==="apps")go("home");
- else if(dy>0&&fromTop){$("web-search-panel").hidden=false;$("web-search-input").focus()}
+ else if(dy>0&&active==="home")openWebSearch()
 },{passive:true});
 const rail=$("scroll-rail"),thumb=$("scroll-thumb");
 function syncRail(){const el=$("apps-screen"),max=el.scrollHeight-el.clientHeight;if(max<=0){rail.style.opacity="0";return}rail.style.opacity="1";const ratio=el.clientHeight/el.scrollHeight;thumb.style.height=Math.max(28,ratio*100)+"%";thumb.style.top=(el.scrollTop/max)*(100-parseFloat(thumb.style.height))+"%"}
