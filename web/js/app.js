@@ -1,7 +1,7 @@
 (() => {
 "use strict";
 const $=id=>document.getElementById(id),storageKey="aurora.preferences.v2";
-const defaults={dynamicImages:[],language:"en",theme:"system",wallpaper:"mist",accent:"#9a8bd0",wallpaperUrl:"",wallpaperData:"",wallpaperFit:"cover",wallpaperMediaType:"image",iconStyle:"squircle",font:"system",textScale:100,fontWeight:"400",timeFormat:"24",showDate:true,showClock:true,columns:4,iconSize:56,gridGap:18,showLabels:true,greeting:"A little space for everything.",sort:"alpha",hiddenApps:[],favorites:[],appOverrides:{},doubleTap:false,mollyUrl:"",weatherMood:"auto"};
+const defaults={dynamicImages:[],language:"en",theme:"system",wallpaper:"mist",accent:"#9a8bd0",wallpaperUrl:"",wallpaperData:"",wallpaperFit:"cover",wallpaperMediaType:"image",iconStyle:"squircle",font:"system",textScale:100,fontWeight:"400",timeFormat:"24",showDate:true,showClock:true,columns:4,iconSize:56,gridGap:18,showLabels:true,greeting:"A little space for everything.",sort:"alpha",hiddenApps:[],favorites:[],appOverrides:{},doubleTap:false,mollyUrl:"",weatherMood:"auto",widgets:[{id:"clock",type:"clock",title:"Local time",icon:"◷",size:"wide",font:"system",style:"glass"},{id:"weather",type:"weather",title:"Weather",icon:"☁",size:"medium",font:"system",style:"glass"},{id:"molly",type:"molly",title:"Molly's Heaven",icon:"M",size:"wide",font:"rounded",style:"gradient"}]};
 const strings={
 en:{favorites:"Favorites",everyday:"Your everyday apps",mollyLink:"Community and website",gestureHint:"Swipe up for apps · Swipe down for web search · Swipe right for news",library:"YOUR LIBRARY",allApps:"All apps",widgets:"Widgets",widgetsSoon:"Personal dashboard",localTime:"LOCAL TIME",weather:"WEATHER",weatherSetup:"Choose a weather mood in settings. Live weather will be added later.",mollyWidget:"Your community, one tap away.",openWebsite:"Open website",latest:"THE LATEST",discover:"Discover",auroraNewsTitle:"A calmer space for your everyday apps.",auroraNewsBody:"Personalize your home screen, organize your apps and make the launcher feel like yours.",mollyNewsBody:"Updates and information from the Molly community.",home:"Home",drawer:"Drawer",searchWeb:"Search the web",searchApps:"Search apps",noApps:"No apps in this category.",noFavorites:"Your favorite apps will appear here.",searchPrompt:"Enter a search term."},
 es:{favorites:"Favoritas",everyday:"Tus aplicaciones de siempre",mollyLink:"Comunidad y sitio web",gestureHint:"Desliza arriba para apps · Abajo para buscar · Derecha para noticias",library:"TU BIBLIOTECA",allApps:"Todas las apps",widgets:"Widgets",widgetsSoon:"Panel personal",localTime:"HORA LOCAL",weather:"CLIMA",weatherSetup:"Elige un ambiente climático en ajustes. El clima en vivo llegará más adelante.",mollyWidget:"Tu comunidad, a un toque de distancia.",openWebsite:"Abrir sitio web",latest:"LO MÁS RECIENTE",discover:"Descubrir",auroraNewsTitle:"Un espacio más tranquilo para tus aplicaciones.",auroraNewsBody:"Personaliza tu inicio, organiza tus aplicaciones y haz que Aurora sea tuyo.",mollyNewsBody:"Novedades e información de la comunidad Molly.",home:"Inicio",drawer:"Cajón",searchWeb:"Buscar en Internet",searchApps:"Buscar aplicaciones",noApps:"No hay aplicaciones en esta categoría.",noFavorites:"Tus aplicaciones favoritas aparecerán aquí.",searchPrompt:"Escribe algo para buscar."}
@@ -46,7 +46,7 @@ function apply(){
  document.body.classList.toggle("hide-labels",!prefs.showLabels);$("date").hidden=!prefs.showDate;$("clock").hidden=!prefs.showClock;$("greeting").textContent=prefs.greeting;
  applyWallpaper();translate();updateClock();
 }
-function updateClock(){const now=new Date(),fmt={hour:"2-digit",minute:"2-digit",hour12:prefs.timeFormat==="12"};const time=new Intl.DateTimeFormat(prefs.language==="es"?"es":"en",fmt).format(now);const day=new Intl.DateTimeFormat(prefs.language==="es"?"es":"en",{weekday:"long",day:"numeric",month:"long"}).format(now);clock.textContent=time;date.textContent=day;$("widget-clock").textContent=time;$("widget-date").textContent=day}
+function updateClock(){const now=new Date(),fmt={hour:"2-digit",minute:"2-digit",hour12:prefs.timeFormat==="12"};const time=new Intl.DateTimeFormat(prefs.language==="es"?"es":"en",fmt).format(now);const day=new Intl.DateTimeFormat(prefs.language==="es"?"es":"en",{weekday:"long",day:"numeric",month:"long"}).format(now);clock.textContent=time;date.textContent=day;const wc=$("widget-clock"),wd=$("widget-date");if(wc)wc.textContent=time;if(wd)wd.textContent=day}
 function classify(app){
  const s=(app.label+" "+app.packageName).toLowerCase();
  if(/game|play|roblox|minecraft|clash|pubg|fortnite|steam/.test(s))return "Games";
@@ -131,36 +131,58 @@ function renderAppPreferences(){
  row.append(name,icon,coverFile,categorySelect,fav,hide);host.append(row);
  });
 }
-function renderAll(){renderCategories();renderApps();renderHome();renderAppPreferences();requestAnimationFrame(syncRail)}
+
+function ensureWidgets(){if(!Array.isArray(prefs.widgets))prefs.widgets=defaults.widgets.map(w=>({...w}));if(!prefs.widgets.some(w=>w.id==="molly"))prefs.widgets.push({...defaults.widgets.find(w=>w.id==="molly")})}
+function renderWidgets(){
+ ensureWidgets();const host=$("widget-grid");if(!host)return;host.replaceChildren();
+ prefs.widgets.forEach(w=>{
+  const card=document.createElement("article");card.className="widget-card widget-size-"+(w.size||"medium")+" widget-style-"+(w.style||"glass");card.style.setProperty("--widget-font",({rounded:'"Trebuchet MS",system-ui,sans-serif',serif:"Georgia,serif",mono:"ui-monospace,monospace",system:"system-ui,sans-serif"})[w.font]||"system-ui");
+  const head=document.createElement("div");head.className="widget-card-heading";const icon=document.createElement("span");icon.className="widget-icon";icon.textContent=w.icon||"✦";const title=document.createElement("p");title.className="eyebrow";title.textContent=w.title||"Widget";head.append(icon,title);card.append(head);
+  if(w.type==="clock"){const v=document.createElement("strong");v.id="widget-clock";v.textContent=clock.textContent;const d=document.createElement("span");d.id="widget-date";d.textContent=date.textContent;card.append(v,d)}
+  else if(w.type==="weather"){const v=document.createElement("strong");v.textContent="Weather";const d=document.createElement("span");d.textContent="A calm space for your day.";card.append(v,d)}
+  else if(w.type==="molly"){const v=document.createElement("strong");v.textContent="Molly's Heaven";const d=document.createElement("span");d.textContent="Your community, one tap away.";const b=document.createElement("button");b.type="button";b.textContent="Open Molly";b.addEventListener("click",openMolly);card.append(v,d,b)}
+  else{const p=document.createElement("p");p.className="widget-text-content";p.textContent=w.body||"Your text";card.append(p)}
+  const controls=document.createElement("div");controls.className="widget-controls";
+  [["up","↑","Move up"],["down","↓","Move down"],["size","↗","Resize"],["edit","✎","Edit"]].forEach(([a,l,t])=>{const b=document.createElement("button");b.type="button";b.dataset.action=a;b.dataset.id=w.id;b.textContent=l;b.setAttribute("aria-label",t);controls.append(b)});
+  if(w.type==="text"){const b=document.createElement("button");b.type="button";b.dataset.action="delete";b.dataset.id=w.id;b.textContent="×";b.setAttribute("aria-label","Delete widget");controls.append(b)}
+  const font=document.createElement("select");font.dataset.widgetFont=w.id;font.setAttribute("aria-label","Widget font");[["system","System"],["rounded","Rounded"],["serif","Serif"],["mono","Mono"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;o.selected=(w.font||"system")===v;font.append(o)});
+  const style=document.createElement("select");style.dataset.widgetStyle=w.id;style.setAttribute("aria-label","Widget style");[["glass","Glass"],["soft","Soft"],["outline","Outline"],["gradient","Gradient"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;o.selected=(w.style||"glass")===v;style.append(o)});
+  controls.append(font,style);card.append(controls);host.append(card);
+ });
+}
+function addTextWidget(){const title=window.prompt("Widget title","My note");if(title===null)return;const body=window.prompt("Text to display","Write something…");if(body===null)return;prefs.widgets.push({id:"text-"+Date.now(),type:"text",title:title.trim()||"My note",body,icon:"✎",size:"medium",font:"system",style:"glass"});save();renderWidgets()}
+$("widget-add-text").addEventListener("click",addTextWidget);
+$("widget-grid").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-action]");if(!b)return;const i=prefs.widgets.findIndex(w=>w.id===b.dataset.id);if(i<0)return;const w=prefs.widgets[i],a=b.dataset.action;
+ if(a==="up"&&i>0)[prefs.widgets[i-1],prefs.widgets[i]]=[prefs.widgets[i],prefs.widgets[i-1]];
+ if(a==="down"&&i<prefs.widgets.length-1)[prefs.widgets[i+1],prefs.widgets[i]]=[prefs.widgets[i],prefs.widgets[i+1]];
+ if(a==="size")w.size=({small:"medium",medium:"wide",wide:"small"})[w.size||"medium"];
+ if(a==="edit"){const t=window.prompt("Widget title",w.title||"");if(t===null)return;w.title=t;if(w.type==="text"){const p=window.prompt("Widget text",w.body||"");if(p===null)return;w.body=p}const ic=window.prompt("Widget icon",w.icon||"✦");if(ic!==null)w.icon=ic}
+ if(a==="delete"&&w.type==="text")prefs.widgets.splice(i,1);save();renderWidgets();
+});
+$("widget-grid").addEventListener("change",e=>{const id=e.target.dataset.widgetFont||e.target.dataset.widgetStyle,w=prefs.widgets.find(x=>x.id===id);if(!w)return;if(e.target.dataset.widgetFont)w.font=e.target.value;if(e.target.dataset.widgetStyle)w.style=e.target.value;save();renderWidgets()});
+function renderAll(){renderCategories();renderApps();renderHome();renderAppPreferences();renderWidgets();requestAnimationFrame(syncRail)}
 function go(screen){
  if(!["home","apps","news","widgets"].includes(screen)||screen===active)return;
- const old=active;
- const vertical=(old==="home"&&screen==="apps")||(old==="apps"&&screen==="home");
- const forward=vertical?screen==="apps":((old==="home"&&screen==="news")||(old==="widgets"&&screen==="home"));
- const direction=forward?"next":"previous";
+ const order=["apps","widgets","home","news"],direction=order.indexOf(screen)>order.indexOf(active)?"next":"previous";
  active=screen;
- document.querySelectorAll(".screen").forEach(el=>{
-   el.classList.toggle("active",el.dataset.screen===screen);
-   el.dataset.direction=direction;
-   el.dataset.axis=vertical?"vertical":"horizontal";
- });
- if(screen==="apps"){$("drawer-content").scrollTop=0;requestAnimationFrame(syncRail);}
- document.querySelectorAll(".page-tab[data-go]").forEach(el=>el.classList.toggle("active",el.dataset.go===screen));
+ document.querySelectorAll(".screen").forEach(el=>{el.classList.toggle("active",el.dataset.screen===screen);el.dataset.direction=direction});
+ if(screen==="apps"){$("drawer-content").scrollTop=0;requestAnimationFrame(syncRail)}
+ if(screen==="widgets")renderWidgets();
  syncRail();
 }
-document.querySelectorAll(".page-tab[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 $("drawer-search-toggle").addEventListener("click",()=>{$("drawer-search-field").hidden=false;$("app-search").focus()});
 $("drawer-search-close").addEventListener("click",()=>{$("drawer-search-field").hidden=true;search.value="";renderApps()});
 function showNews(){drawer.classList.add("open");drawer.setAttribute("aria-hidden","false")}
 function hideNews(){drawer.classList.remove("open");drawer.setAttribute("aria-hidden","true")}
 $("news-close").addEventListener("click",hideNews);$("news-open").addEventListener("click",showNews);
-function openMolly(){if(!prefs.mollyUrl){$("settings-backdrop").hidden=false;document.querySelector('[data-tab="general"]').click();$("molly-url").focus();return}openExternal(prefs.mollyUrl)}
-["molly-open","molly-widget-open","molly-news-open","molly-info-open"].forEach(id=>$(id).addEventListener("click",openMolly));
+const MOLLY_INVITE="https://discord.gg/Ep5PucrYQP";function openMolly(){openExternal(MOLLY_INVITE)}
+["molly-open","molly-news-open","molly-info-open"].forEach(id=>$(id).addEventListener("click",openMolly));
 $("web-search-form").addEventListener("submit",e=>{e.preventDefault();const q=$("web-search-input").value.trim();if(!q){$("web-search-input").placeholder=tr("searchPrompt");return}openExternal($("search-engine").value+encodeURIComponent(q));$("web-search-panel").hidden=true});
-const openWebSearch=()=>{$("web-search-panel").hidden=false;$("web-search-input").focus()};const closeWebSearch=()=>{$("web-search-panel").hidden=true};$("web-search-open").addEventListener("click",openWebSearch);$("web-search-close").addEventListener("click",closeWebSearch);document.querySelector('[data-action="web-search"]').addEventListener("click",openWebSearch);
+const openWebSearch=()=>{$("web-search-panel").hidden=false;requestAnimationFrame(()=>$("web-search-input").focus())};const closeWebSearch=()=>{$("web-search-panel").hidden=true;$("web-search-input").blur()};$("web-search-open").addEventListener("click",openWebSearch);$("web-search-close").addEventListener("click",closeWebSearch);
 const backdrop=$("settings-backdrop");const openConfig=()=>{backdrop.hidden=false;renderAppPreferences()};$("settings-open").addEventListener("click",openConfig);$("aurora-config-open").addEventListener("click",openConfig);$("settings-close").addEventListener("click",()=>backdrop.hidden=true);backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.hidden=true});document.addEventListener("keydown",e=>{if(e.key==="Escape"){backdrop.hidden=true;hideNews();$("web-search-panel").hidden=true}});
 document.querySelectorAll(".settings-tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".settings-tab").forEach(x=>x.classList.toggle("active",x===tab));document.querySelectorAll(".settings-page").forEach(x=>x.classList.toggle("active",x.dataset.page===tab.dataset.tab))}));
-const map={language:"language",theme:"theme",wallpaper:"wallpaper",accent:"accent","wallpaper-fit":"wallpaperFit","icon-style":"iconStyle",font:"font","text-scale":"textScale","font-weight":"fontWeight","time-format":"timeFormat","show-date":"showDate","show-clock":"showClock",columns:"columns","icon-size":"iconSize","grid-gap":"gridGap","show-labels":"showLabels","greeting-text":"greeting",sort:"sort","double-tap":"doubleTap","molly-url":"mollyUrl","weather-mood":"weatherMood"};
+const map={language:"language",theme:"theme",wallpaper:"wallpaper",accent:"accent","wallpaper-fit":"wallpaperFit","icon-style":"iconStyle",font:"font","text-scale":"textScale","font-weight":"fontWeight","time-format":"timeFormat","show-date":"showDate","show-clock":"showClock",columns:"columns","icon-size":"iconSize","grid-gap":"gridGap","show-labels":"showLabels","greeting-text":"greeting",sort:"sort","double-tap":"doubleTap","weather-mood":"weatherMood"};
 function sync(){Object.entries(map).forEach(([id,key])=>{const el=$(id);if(el){if(el.type==="checkbox")el.checked=!!prefs[key];else el.value=prefs[key]??""}});$("wallpaper-url").value=prefs.wallpaperUrl||"";$("text-scale-value").textContent=prefs.textScale+"%";$("icon-size-value").textContent=prefs.iconSize+" px";$("grid-gap-value").textContent=prefs.gridGap+" px"}
 Object.entries(map).forEach(([id,key])=>$(id).addEventListener("input",e=>{const el=e.currentTarget;prefs[key]=el.type==="checkbox"?el.checked:(["textScale","iconSize","gridGap","columns"].includes(key)?Number(el.value):el.value);if(id==="text-scale")$("text-scale-value").textContent=prefs.textScale+"%";if(id==="icon-size")$("icon-size-value").textContent=prefs.iconSize+" px";if(id==="grid-gap")$("grid-gap-value").textContent=prefs.gridGap+" px";apply();save();if(key==="language")renderAll()}));
 function detectMediaType(raw){
@@ -191,33 +213,23 @@ const launcher=$("launcher");
 launcher.addEventListener("touchstart",e=>{
  if(e.touches.length!==1)return;
  const target=e.target;
- if(target.closest("button,a,input,select,textarea,.page-nav,.topbar,.drawer-content,.drawer-category-dock,.settings-backdrop,.news-drawer,.web-search-panel")){touch=null;return}
+ if(target.closest("button,a,input,select,textarea,.topbar,.drawer-content,.drawer-category-dock,.settings-backdrop,.news-drawer,.web-search-panel,.widget-controls")){touch=null;return}
  touch={x:e.touches[0].clientX,y:e.touches[0].clientY,at:Date.now()};
-},{passive:true});
-launcher.addEventListener("touchmove",e=>{
- if(!touch||e.touches.length!==1)return;
- const dx=e.touches[0].clientX-touch.x,dy=e.touches[0].clientY-touch.y;
- if(Math.abs(dy)>Math.abs(dx)*1.25&&active==="apps")touch=null;
 },{passive:true});
 launcher.addEventListener("touchend",e=>{
  if(!touch||e.changedTouches.length!==1)return;
  const dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y,duration=Date.now()-touch.at;touch=null;
- const ax=Math.abs(dx),ay=Math.abs(dy),distance=Math.max(ax,ay);
- if(duration>650||distance<88)return;
- if(!$("web-search-panel").hidden){if(ay>95&&dy<0&&ay>ax*1.5)closeWebSearch();return}
- if(ax>ay*1.55&&ax>95){
-   if(drawer.classList.contains("open")){if(dx<0)hideNews();return}
-   if(active==="home"&&dx<0)go("news");
-   else if(active==="home"&&dx>0)go("widgets");
-   else if(active==="news"&&dx>0)go("home");
-   else if(active==="widgets"&&dx<0)go("home");
-   return;
+ const ax=Math.abs(dx),ay=Math.abs(dy);
+ if(duration>900||Math.max(ax,ay)<100)return;
+ if(!$("web-search-panel").hidden){if(ay>120&&dy<0&&ay>ax*1.6)closeWebSearch();return}
+ if(drawer.classList.contains("open")){if(ax>120&&dx<0&&ax>ay*1.7)hideNews();return}
+ if(ax>ay*1.7&&ax>100){
+  const order=["apps","widgets","home","news"],index=order.indexOf(active),next=dx<0?index+1:index-1;
+  if(next>=0&&next<order.length)go(order[next]);return;
  }
- if(ay>ax*1.65&&ay>115){
-   if(active==="home"&&dy<0)go("apps");
-   else if(active==="home"&&dy>0)openWebSearch();
- }
+ if(active==="home"&&ay>ax*1.8&&ay>140){if(dy<0)go("apps");else openWebSearch()}
 },{passive:true});
+launcher.addEventListener("touchcancel",()=>{touch=null},{passive:true});
 const rail=$("scroll-rail"),thumb=$("scroll-thumb");
 function syncRail(){
  const el=$("drawer-content");
