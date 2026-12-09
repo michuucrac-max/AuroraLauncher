@@ -54,3 +54,11 @@ body.video-wallpaper .launcher{position:relative}
 #wallpaper-video{display:none}
 body.video-wallpaper #wallpaper-video{display:block;z-index:0}
 body.video-wallpaper .launcher{z-index:1}
+
+/* Navigation: keep app categories exclusive to the drawer and separate Info from Widgets. */
+#apps-screen .category-strip{display:flex}
+#home-screen .category-strip,#news-screen .category-strip,#widgets-screen .category-strip{display:none!important}
+.page-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+.page-tab{min-height:54px}
+.page-tab span{font-size:23px}
+.page-tab small{font-size:11px}
