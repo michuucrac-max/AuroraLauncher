@@ -69,3 +69,6 @@
 .app-edit-row input{min-height:39px;font-size:12px;padding:8px}
 .app-edit-row .favorite-toggle,.favorite-toggle{width:38px;height:38px;font-size:22px;border-radius:12px}
 @media(max-width:390px){.settings-tabs{gap:4px;padding-left:12px;padding-right:12px}.settings-tab{font-size:12px;padding:10px 5px}.settings-content{padding-left:13px;padding-right:13px}.app-edit-row{grid-template-columns:minmax(55px,1fr) minmax(62px,1fr) minmax(70px,1fr) 34px 34px;gap:4px}.app-edit-row .favorite-toggle{width:34px;height:34px}}
+
+.file-star{width:46px;height:46px;font-size:30px}
+.file-star:focus-within{outline:2px solid var(--accent);outline-offset:2px}
