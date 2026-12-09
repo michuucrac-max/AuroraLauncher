@@ -62,3 +62,20 @@ body.video-wallpaper .launcher{z-index:1}
 .page-tab{min-height:54px}
 .page-tab span{font-size:23px}
 .page-tab small{font-size:11px}
+
+/* Drawer enters from below; information and widgets are horizontal neighbors. */
+.screen.active[data-axis="vertical"][data-direction="next"]{animation:drawer-up .34s cubic-bezier(.2,.75,.25,1) both}
+.screen.active[data-axis="vertical"][data-direction="previous"]{animation:drawer-down .34s cubic-bezier(.2,.75,.25,1) both}
+@keyframes drawer-up{from{opacity:.7;transform:translateY(42px)}to{opacity:1;transform:translateY(0)}}
+@keyframes drawer-down{from{opacity:.7;transform:translateY(-28px)}to{opacity:1;transform:translateY(0)}}
+#news-screen .category-strip,#widgets-screen .category-strip,#home-screen .category-strip{display:none!important}
+.file-star{position:relative;display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border:1px solid var(--line);border-radius:14px;background:var(--surface-strong);color:var(--accent);font-size:27px;font-weight:500;cursor:pointer}
+.file-star input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.search-panel-close{position:absolute;top:9px;right:10px;width:30px;height:30px;border:0;border-radius:50%;background:var(--surface);color:var(--muted);font-size:20px}
+.web-search-panel form{padding-right:24px}
+.app-icon{border-radius:var(--icon-radius,19px)}
+:root[data-icon-style="squircle"]{--icon-radius:28%}
+:root[data-icon-style="rounded"]{--icon-radius:19px}
+:root[data-icon-style="circle"]{--icon-radius:50%}
+:root[data-icon-style="square"]{--icon-radius:5px}
+:root[data-icon-style="teardrop"]{--icon-radius:50% 50% 50% 12%}
