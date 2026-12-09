@@ -34,9 +34,9 @@ body.custom-wallpaper{background-image:var(--custom-wallpaper);background-positi
 .drawer-search-dock{position:sticky;top:0;z-index:5;padding:8px 0 2px;background:color-mix(in srgb,var(--surface-strong) 82%,transparent);backdrop-filter:blur(12px)}
 .category-strip{padding:4px 0 10px;gap:10px;scroll-snap-type:x proximity}
 .category-chip{width:42px;height:42px;padding:0;display:grid;place-items:center;font-size:20px;border-radius:15px;scroll-snap-align:start}
-.drawer-content{position:relative;padding-right:17px}
-.scroll-rail{position:absolute;right:0;top:4px;bottom:4px;width:5px;border-radius:8px;background:var(--line);opacity:0;transition:opacity .2s;touch-action:none}
-.scroll-rail span{position:absolute;left:0;width:5px;min-height:28px;border-radius:8px;background:var(--accent);touch-action:none}
+.screen#apps-screen{position:relative}.drawer-content{position:static;padding-right:17px}
+.scroll-rail{position:absolute;z-index:8;right:2px;top:150px;bottom:8px;width:20px;border-radius:12px;background:transparent;opacity:0;transition:opacity .2s;touch-action:none}
+.scroll-rail span{position:absolute;left:8px;width:4px;min-height:28px;border-radius:8px;background:var(--accent);touch-action:none}
 .screen.active[data-direction="next"]{animation:screen-next .32s cubic-bezier(.2,.75,.25,1) both}
 .screen.active[data-direction="previous"]{animation:screen-prev .32s cubic-bezier(.2,.75,.25,1) both}
 @keyframes screen-next{from{opacity:.45;transform:translateX(26px)}to{opacity:1;transform:translateX(0)}}
