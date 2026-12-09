@@ -29,3 +29,19 @@ body.custom-wallpaper{background-image:var(--custom-wallpaper);background-positi
 .footer{margin-top:auto;padding-top:12px}.app-favorite{position:absolute;top:2px;right:4px;color:var(--accent);font-size:13px}
 @media(max-height:650px){.welcome{padding-top:30px;padding-bottom:20px}}@media(max-width:380px){.widget-grid{grid-template-columns:1fr}.clock-widget,.molly-widget{grid-column:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Drawer controls and directional page transitions */
+.drawer-search-dock{position:sticky;top:0;z-index:5;padding:8px 0 2px;background:color-mix(in srgb,var(--surface-strong) 82%,transparent);backdrop-filter:blur(12px)}
+.category-strip{padding:4px 0 10px;gap:10px;scroll-snap-type:x proximity}
+.category-chip{width:42px;height:42px;padding:0;display:grid;place-items:center;font-size:20px;border-radius:15px;scroll-snap-align:start}
+.drawer-content{position:relative;padding-right:17px}
+.scroll-rail{position:absolute;right:0;top:4px;bottom:4px;width:5px;border-radius:8px;background:var(--line);opacity:0;transition:opacity .2s;touch-action:none}
+.scroll-rail span{position:absolute;left:0;width:5px;min-height:28px;border-radius:8px;background:var(--accent);touch-action:none}
+.screen.active[data-direction="next"]{animation:screen-next .32s cubic-bezier(.2,.75,.25,1) both}
+.screen.active[data-direction="previous"]{animation:screen-prev .32s cubic-bezier(.2,.75,.25,1) both}
+@keyframes screen-next{from{opacity:.45;transform:translateX(26px)}to{opacity:1;transform:translateX(0)}}
+@keyframes screen-prev{from{opacity:.45;transform:translateX(-26px)}to{opacity:1;transform:translateX(0)}}
+body.video-wallpaper #wallpaper-video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none}
+body.video-wallpaper{background:transparent}
+body.video-wallpaper .launcher{position:relative}
+@media(prefers-reduced-motion:reduce){.screen.active{animation:none!important}}
