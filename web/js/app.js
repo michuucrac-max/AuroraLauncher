@@ -6,7 +6,7 @@ const strings={
 en:{favorites:"Favorites",everyday:"Your everyday apps",mollyLink:"Community and website",gestureHint:"Swipe up for apps · Swipe down for web search · Swipe right for news",library:"YOUR LIBRARY",allApps:"All apps",widgets:"Widgets",widgetsSoon:"Personal dashboard",localTime:"LOCAL TIME",weather:"WEATHER",weatherSetup:"Choose a weather mood in settings. Live weather will be added later.",mollyWidget:"Your community, one tap away.",openWebsite:"Open website",latest:"THE LATEST",discover:"Discover",auroraNewsTitle:"A calmer space for your everyday apps.",auroraNewsBody:"Personalize your home screen, organize your apps and make the launcher feel like yours.",mollyNewsBody:"Updates and information from the Molly community.",home:"Home",drawer:"Drawer",searchWeb:"Search the web",searchApps:"Search apps",noApps:"No apps in this category.",noFavorites:"Your favorite apps will appear here.",searchPrompt:"Enter a search term."},
 es:{favorites:"Favoritas",everyday:"Tus aplicaciones de siempre",mollyLink:"Comunidad y sitio web",gestureHint:"Desliza arriba para apps · Abajo para buscar · Derecha para noticias",library:"TU BIBLIOTECA",allApps:"Todas las apps",widgets:"Widgets",widgetsSoon:"Panel personal",localTime:"HORA LOCAL",weather:"CLIMA",weatherSetup:"Elige un ambiente climático en ajustes. El clima en vivo llegará más adelante.",mollyWidget:"Tu comunidad, a un toque de distancia.",openWebsite:"Abrir sitio web",latest:"LO MÁS RECIENTE",discover:"Descubrir",auroraNewsTitle:"Un espacio más tranquilo para tus aplicaciones.",auroraNewsBody:"Personaliza tu inicio, organiza tus aplicaciones y haz que Aurora sea tuyo.",mollyNewsBody:"Novedades e información de la comunidad Molly.",home:"Inicio",drawer:"Cajón",searchWeb:"Buscar en Internet",searchApps:"Buscar aplicaciones",noApps:"No hay aplicaciones en esta categoría.",noFavorites:"Tus aplicaciones favoritas aparecerán aquí.",searchPrompt:"Escribe algo para buscar."}
 };
-let prefs=load(),apps=[],active="home",category="All",touch=null,lastTap={id:"",time:0};
+let prefs=load(),apps=[],active="home",category="All",touch=null,lastTap={id:"",time:0},wallpaperObjectUrl="";
 const clock=$("clock"),date=$("date"),search=$("app-search"),grid=$("app-grid"),drawer=$("news-drawer");
 function load(){try{return {...defaults,...JSON.parse(localStorage.getItem(storageKey)||"{}")}}catch(_){return {...defaults}}}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(prefs));$("saved-indicator").textContent="Saved on this device"}catch(_){$("saved-indicator").textContent="Storage limit reached"}}
@@ -18,9 +18,9 @@ function applyWallpaper(){
  if(preset==="dynamic"){const h=new Date().getHours();preset=h>=6&&h<11?"mist":h>=11&&h<17?"ocean":h>=17&&h<20?"rose":"midnight";if(prefs.weatherMood!=="auto")preset=({sunny:"ocean",cloudy:"mist",rainy:"ocean",night:"midnight"})[prefs.weatherMood]||preset}
  document.body.dataset.wallpaper=preset;
  const dynamic=prefs.wallpaper==="dynamic"&&Array.isArray(prefs.dynamicImages)&&prefs.dynamicImages.length?prefs.dynamicImages[(new Date().getHours()<6?3:new Date().getHours()<12?0:new Date().getHours()<18?1:2)%prefs.dynamicImages.length]:"";
- const custom=dynamic||prefs.wallpaperData||prefs.wallpaperUrl;
+ const custom=dynamic||prefs.wallpaperData||wallpaperObjectUrl||prefs.wallpaperUrl;
  const video=$("wallpaper-video");
- const mediaType=dynamic||prefs.wallpaperData?"image":(prefs.wallpaperMediaType||"image");
+ const mediaType=wallpaperObjectUrl?"video":(dynamic||prefs.wallpaperData?"image":(prefs.wallpaperMediaType||"image"));
  if(custom&&mediaType==="video"){
    if(video.src!==custom){video.src=custom;video.load()}
    video.hidden=false;video.play().catch(()=>{});
@@ -128,14 +128,14 @@ function detectMediaType(raw){
  try{const path=new URL(raw,location.href).pathname.toLowerCase();if(/\.(mp4|webm|ogv|mov|m4v|m3u8)$/.test(path))return "video";if(/\.(gif|apng|png|jpe?g|webp|avif|bmp|svg)$/.test(path))return "image"}catch(_){}
  return new Promise(resolve=>{const img=new Image();let settled=false;const done=v=>{if(!settled){settled=true;resolve(v)}};img.onload=()=>done("image");img.onerror=()=>{const v=document.createElement("video");v.preload="metadata";v.onloadedmetadata=()=>done("video");v.onerror=()=>done("image");v.src=raw;setTimeout(()=>done("image"),5000)};img.src=raw;setTimeout(()=>done("image"),5000)});
 }
-$("wallpaper-url").addEventListener("change",async e=>{const url=e.target.value.trim();prefs.wallpaperUrl=url;prefs.wallpaperData="";if(!url){prefs.wallpaperMediaType="image";apply();save();return}try{prefs.wallpaperMediaType=await detectMediaType(url);apply();save();$("saved-indicator").textContent=prefs.wallpaperMediaType==="video"?"Video background detected":"Image / GIF background detected"}catch(_){prefs.wallpaperMediaType="image";apply();save()}});
+$("wallpaper-url").addEventListener("change",async e=>{const url=e.target.value.trim();if(wallpaperObjectUrl){URL.revokeObjectURL(wallpaperObjectUrl);wallpaperObjectUrl=""}prefs.wallpaperUrl=url;prefs.wallpaperData="";if(!url){prefs.wallpaperMediaType="image";apply();save();return}try{prefs.wallpaperMediaType=await detectMediaType(url);apply();save();$("saved-indicator").textContent=prefs.wallpaperMediaType==="video"?"Video background detected":"Image / GIF background detected"}catch(_){prefs.wallpaperMediaType="image";apply();save()}});
 $("wallpaper-file").addEventListener("change",e=>{
  const file=e.target.files&&e.target.files[0];if(!file)return;
  if(file.type.startsWith("video/")){
-   const video=$("wallpaper-video");const objectUrl=URL.createObjectURL(file);video.src=objectUrl;video.hidden=false;video.play().catch(()=>{});document.body.classList.add("video-wallpaper");document.body.classList.remove("custom-wallpaper");prefs.wallpaperData="";prefs.wallpaperUrl=objectUrl;prefs.wallpaperMediaType="video";save();$("saved-indicator").textContent="Video wallpaper active for this session";return;
+   const video=$("wallpaper-video");if(wallpaperObjectUrl)URL.revokeObjectURL(wallpaperObjectUrl);wallpaperObjectUrl=URL.createObjectURL(file);video.src=wallpaperObjectUrl;video.hidden=false;video.play().catch(()=>{});document.body.classList.add("video-wallpaper");document.body.classList.remove("custom-wallpaper");prefs.wallpaperData="";prefs.wallpaperUrl="";prefs.wallpaperMediaType="image";save();$("saved-indicator").textContent="Video wallpaper active for this session";return;
  }
  if(file.size>1100000){$("saved-indicator").textContent="Image too large (max 1.1 MB)";return}
- const reader=new FileReader();reader.onload=()=>{prefs.wallpaperData=String(reader.result);prefs.wallpaperUrl="";prefs.wallpaperMediaType="image";$("wallpaper-url").value="";apply();save()};reader.readAsDataURL(file)
+ const reader=new FileReader();reader.onload=()=>{if(wallpaperObjectUrl){URL.revokeObjectURL(wallpaperObjectUrl);wallpaperObjectUrl=""}prefs.wallpaperData=String(reader.result);prefs.wallpaperUrl="";prefs.wallpaperMediaType="image";$("wallpaper-url").value="";apply();save()};reader.readAsDataURL(file)
 });
 $("dynamic-images").addEventListener("change",e=>{
  const files=Array.from(e.target.files||[]).slice(0,4);if(!files.length)return;
