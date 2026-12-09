@@ -17,7 +17,8 @@ function applyWallpaper(){
  let preset=prefs.wallpaper;
  if(preset==="dynamic"){const h=new Date().getHours();preset=h>=6&&h<11?"mist":h>=11&&h<17?"ocean":h>=17&&h<20?"rose":"midnight";if(prefs.weatherMood!=="auto")preset=({sunny:"ocean",cloudy:"mist",rainy:"ocean",night:"midnight"})[prefs.weatherMood]||preset}
  document.body.dataset.wallpaper=preset;
- const dynamic=prefs.wallpaper==="dynamic"&&Array.isArray(prefs.dynamicImages)&&prefs.dynamicImages.length?prefs.dynamicImages[(new Date().getHours()<6?3:new Date().getHours()<12?0:new Date().getHours()<18?1:2)%prefs.dynamicImages.length]:"";\n const custom=dynamic||prefs.wallpaperData||prefs.wallpaperUrl;
+ const dynamic=prefs.wallpaper==="dynamic"&&Array.isArray(prefs.dynamicImages)&&prefs.dynamicImages.length?prefs.dynamicImages[(new Date().getHours()<6?3:new Date().getHours()<12?0:new Date().getHours()<18?1:2)%prefs.dynamicImages.length]:"";
+ const custom=dynamic||prefs.wallpaperData||prefs.wallpaperUrl;
  if(custom){document.body.classList.add("custom-wallpaper");document.body.style.setProperty("--custom-wallpaper",'url("'+custom.replace(/["\\)]/g,"")+'")');document.body.style.setProperty("--wallpaper-fit",prefs.wallpaperFit)}
  else{document.body.classList.remove("custom-wallpaper");document.body.style.removeProperty("--custom-wallpaper")}
 }
