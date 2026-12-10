@@ -105,7 +105,7 @@ function translate(){
  if(prefs.lockMessage==="Aurora is locked"&&$("lock-message"))$("lock-message").value=isSpanish?"Aurora está bloqueado":"Aurora is locked";
  if(typeof refreshLockStatus==="function")refreshLockStatus();
 }
-function fontStack(n){return ({rounded:'"Trebuchet MS","Arial Rounded MT Bold",system-ui,sans-serif',serif:'Georgia,"Times New Roman",serif',mono:'ui-monospace,Consolas,monospace',system:'system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif'})[n]||"system-ui"}
+function fontStack(n){return ({rounded:'"Trebuchet MS","Arial Rounded MT Bold",system-ui,sans-serif',serif:'Georgia,"Times New Roman",serif',mono:'ui-monospace,Consolas,monospace',humanist:'"Segoe UI",Roboto,sans-serif',geometric:'"Century Gothic",Futura,sans-serif',condensed:'"Arial Narrow",sans-serif',elegant:'"Palatino Linotype",Georgia,serif',system:'system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif'})[n]||"system-ui"}
 function applyWallpaper(){
  let preset=prefs.wallpaper;
  if(preset==="dynamic"){const h=new Date().getHours();preset=h>=6&&h<11?"mist":h>=11&&h<17?"ocean":h>=17&&h<20?"rose":"midnight";if(prefs.weatherMood!=="auto")preset=({sunny:"ocean",cloudy:"mist",rainy:"ocean",night:"midnight"})[prefs.weatherMood]||preset}
