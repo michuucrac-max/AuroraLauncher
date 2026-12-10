@@ -395,12 +395,7 @@ launcher.addEventListener("touchend",e=>{
  if(duration>900||Math.max(ax,ay)<100)return;
  if(!$("web-search-panel").hidden){if(ay>120&&dy<0&&ay>ax*1.6)closeWebSearch();return}
  if(drawer.classList.contains("open")){if(ax>120&&dx<0&&ax>ay*1.7)hideNews();return}
- if(ax>ay*1.7&&ax>100){
-  const order=["apps","home"],index=order.indexOf(active),next=dx<0?index+1:index-1;
-  if(next>=0&&next<order.length)go(order[next]);return;
- }
- if(active==="home"&&ay>ax*1.8&&ay>140&&dy<0)go("apps")
-},{passive:true});
+ },{passive:true});
 launcher.addEventListener("touchcancel",()=>{touch=null},{passive:true});
 sync();apply();loadApps();updateClock();setInterval(()=>{updateClock();updateLockClock();if(prefs.wallpaper==="dynamic")applyWallpaper()},60000);
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{if(prefs.theme==="system")apply()});
