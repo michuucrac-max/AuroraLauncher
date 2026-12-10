@@ -32,7 +32,7 @@ class MainActivity : FragmentActivity() {
     private var screenOffReceiver: BroadcastReceiver? = null
     private var webPageReady = false
     private fun lockPreferences() = getSharedPreferences("aurora_launcher_lock", MODE_PRIVATE)
-    private fun requireLauncherLock() { if (lockPreferences().getBoolean("enabled", false)) lockPreferences().edit().putBoolean("required", true).apply() }
+    private fun requireLauncherLock() { if (lockPreferences().getBoolean("enabled", false)) lockPreferences().edit().putBoolean("required", true).commit() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
