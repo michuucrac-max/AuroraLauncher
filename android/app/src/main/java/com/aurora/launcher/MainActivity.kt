@@ -1,5 +1,18 @@
 package com.aurora.launcher
 
+import androidx.fragment.app.FragmentActivity
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.IntentFilter
+import android.util.Base64
+import java.security.MessageDigest
+import java.security.SecureRandom
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
+import java.io.File
+import java.io.FileOutputStream
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
@@ -12,10 +25,14 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 
-class MainActivity : Activity() {
+class MainActivity : FragmentActivity() {
     private lateinit var webView: WebView
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
     private val fileChooserRequest = 4102
+    private var screenOffReceiver: BroadcastReceiver? = null
+    private var webPageReady = false
+    private fun lockPreferences() = getSharedPreferences("aurora_launcher_lock", MODE_PRIVATE)
+    private fun requireLauncherLock() { if (lockPreferences().getBoolean("enabled", false)) lockPreferences().edit().putBoolean("required", true).apply() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,6 +47,10 @@ class MainActivity : Activity() {
             settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             addJavascriptInterface(AuroraBridge(), "AuroraAndroid")
             webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    webPageReady = true
+                    view?.evaluateJavascript("window.auroraCheckLock?.()", null)
+                }
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean = true
             }
             webChromeClient = object : WebChromeClient() {
@@ -58,6 +79,27 @@ class MainActivity : Activity() {
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
         setContentView(webView)
         webView.loadUrl("file:///android_asset/index.html")
+        screenOffReceiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                if (intent?.action == Intent.ACTION_SCREEN_OFF) requireLauncherLock()
+            }
+        }
+        val filter = IntentFilter(Intent.ACTION_SCREEN_OFF)
+        if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(screenOffReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        else registerReceiver(screenOffReceiver, filter)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::webView.isInitialized) webView.postDelayed({
+            if (webPageReady && !isFinishing && !isDestroyed) webView.evaluateJavascript("window.auroraCheckLock?.()", null)
+        }, 120)
+    }
+
+    @Deprecated("Block back navigation while Aurora lock is active")
+    override fun onBackPressed() {
+        if (lockPreferences().getBoolean("required", false)) return
+        super.onBackPressed()
     }
 
     @Deprecated("Deprecated in Android API; required for WebView file chooser compatibility")
@@ -71,6 +113,8 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        screenOffReceiver?.let { try { unregisterReceiver(it) } catch (_: Exception) {} }
+        screenOffReceiver = null
         fileChooserCallback?.onReceiveValue(null)
         fileChooserCallback = null
         if (::webView.isInitialized) {
@@ -82,7 +126,7 @@ class MainActivity : Activity() {
 
     private fun encodeAppIcon(drawable: android.graphics.drawable.Drawable): String {
         return try {
-            val size = 144
+            val size = 96
             val bitmap = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
             val canvas = android.graphics.Canvas(bitmap)
             drawable.setBounds(0, 0, size, size)
@@ -107,11 +151,44 @@ class MainActivity : Activity() {
                     org.json.JSONObject().apply {
                         put("label", info.loadLabel(packageManager).toString())
                         put("packageName", info.activityInfo.packageName)
-                        put("icon", encodeAppIcon(info.loadIcon(packageManager)))
                     }
                 }.sortedBy { it.optString("label").lowercase() }
                 .forEach { apps.put(it) }
             return apps.toString()
+        }
+
+        @JavascriptInterface
+        fun getAppIcon(packageName: String): String {
+            if (packageName.isBlank() || packageName == this@MainActivity.packageName) return ""
+            return try { encodeAppIcon(packageManager.getApplicationIcon(packageName)) } catch (_: Exception) { "" }
+        }
+
+        @JavascriptInterface
+        fun saveLockWallpaper(dataUrl: String, mediaType: String): String {
+            return try {
+                if (dataUrl.length > 36_000_000) return ""
+                val encoded = dataUrl.substringAfter(",", "")
+                if (encoded.isBlank()) return ""
+                val bytes = Base64.decode(encoded, Base64.DEFAULT)
+                if (bytes.size > 25 * 1024 * 1024) return ""
+                val mime = dataUrl.substringAfter("data:", "").substringBefore(";").lowercase()
+                val extension = when (mime) {
+                    "image/jpeg" -> "jpg"
+                    "image/png" -> "png"
+                    "image/webp" -> "webp"
+                    "image/gif" -> "gif"
+                    "image/avif" -> "avif"
+                    "video/webm" -> "webm"
+                    "video/quicktime" -> "mov"
+                    "video/ogg" -> "ogv"
+                    else -> if (mediaType == "video") "mp4" else "png"
+                }
+                val folder = File(filesDir, "lock-wallpapers")
+                if (!folder.exists() && !folder.mkdirs()) return ""
+                val file = File(folder, "lock_" + System.currentTimeMillis() + "." + extension)
+                FileOutputStream(file).use { it.write(bytes) }
+                Uri.fromFile(file).toString()
+            } catch (_: Exception) { "" }
         }
 
         @JavascriptInterface
@@ -134,5 +211,94 @@ class MainActivity : Activity() {
                 true
             } catch (_: Exception) { false }
         }
+        private fun deriveLockHash(password: CharArray, salt: ByteArray): ByteArray {
+            val spec = PBEKeySpec(password, salt, 180_000, 256)
+            return try { SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded }
+            finally { spec.clearPassword() }
+        }
+
+        @JavascriptInterface
+        fun isLauncherLockEnabled(): Boolean = lockPreferences().getBoolean("enabled", false)
+
+        @JavascriptInterface
+        fun isLauncherLockRequired(): Boolean = lockPreferences().getBoolean("required", false)
+
+        @JavascriptInterface
+        fun configureLauncherLock(password: String): Boolean {
+            if (password.length !in 4..64) return false
+            return try {
+                val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
+                val hash = deriveLockHash(password.toCharArray(), salt)
+                lockPreferences().edit().putString("salt", Base64.encodeToString(salt, Base64.NO_WRAP)).putString("hash", Base64.encodeToString(hash, Base64.NO_WRAP)).putBoolean("enabled", true).putBoolean("required", false).commit()
+            } catch (_: Exception) { false }
+        }
+
+        @JavascriptInterface
+        fun verifyLauncherLock(password: String): Boolean {
+            if (password.length !in 1..64) return false
+            return try {
+                val prefs = lockPreferences()
+                if (!prefs.getBoolean("enabled", false)) return false
+                val salt = Base64.decode(prefs.getString("salt", "") ?: "", Base64.DEFAULT)
+                val expected = Base64.decode(prefs.getString("hash", "") ?: "", Base64.DEFAULT)
+                if (salt.size != 16 || expected.size != 32) return false
+                val actual = deriveLockHash(password.toCharArray(), salt)
+                val valid = MessageDigest.isEqual(expected, actual)
+                if (valid) prefs.edit().putBoolean("required", false).commit()
+                valid
+            } catch (_: Exception) { false }
+        }
+
+        @JavascriptInterface
+        fun disableLauncherLock(password: String): Boolean {
+            if (!verifyLauncherLock(password)) return false
+            return lockPreferences().edit().clear().commit()
+        }
+
+        @JavascriptInterface
+        fun requireLauncherLockNow(): Boolean {
+            if (!isLauncherLockEnabled()) return false
+            return lockPreferences().edit().putBoolean("required", true).commit()
+        }
+
+        @JavascriptInterface
+        fun isBiometricAvailable(): Boolean = try {
+            BiometricManager.from(this@MainActivity).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS
+        } catch (_: Exception) { false }
+
+        @JavascriptInterface
+        fun isBiometricUnlockEnabled(): Boolean = lockPreferences().getBoolean("biometric_enabled", false) && isBiometricAvailable()
+
+        @JavascriptInterface
+        fun setBiometricUnlock(enabled: Boolean): Boolean {
+            if (enabled && (!isLauncherLockEnabled() || !isBiometricAvailable())) return false
+            return lockPreferences().edit().putBoolean("biometric_enabled", enabled).commit()
+        }
+
+        @JavascriptInterface
+        fun authenticateBiometric(): Boolean {
+            if (!isBiometricUnlockEnabled() || !isLauncherLockEnabled()) return false
+            return try {
+                runOnUiThread {
+                    val callback = object : BiometricPrompt.AuthenticationCallback() {
+                        override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                            lockPreferences().edit().putBoolean("required", false).commit()
+                            runOnUiThread { webView.evaluateJavascript("window.auroraBiometricResult?.(true)", null) }
+                        }
+                        override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                            runOnUiThread { webView.evaluateJavascript("window.auroraBiometricResult?.(false)", null) }
+                        }
+                        override fun onAuthenticationFailed() {
+                            runOnUiThread { webView.evaluateJavascript("window.auroraBiometricResult?.(false)", null) }
+                        }
+                    }
+                    val prompt = BiometricPrompt(this@MainActivity, mainExecutor, callback)
+                    val info = BiometricPrompt.PromptInfo.Builder().setTitle("Unlock Aurora").setSubtitle("Confirm your identity with your fingerprint").setNegativeButtonText("Use password").setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK).build()
+                    prompt.authenticate(info)
+                }
+                true
+            } catch (_: Exception) { false }
+        }
+
     }
 }
