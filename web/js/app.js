@@ -78,7 +78,8 @@ const uiTranslations={
 "Rendering profile":"Perfil de rendimiento","Adaptive (recommended)":"Adaptativo (recomendado)","Balanced":"Equilibrado","Battery saver":"Ahorro de batería","Visual quality":"Calidad visual",
 "Performance and battery":"Rendimiento y batería","System & security":"Sistema y seguridad","Home screens":"Pantallas de inicio","Personal space":"Espacio personal","Your information, all in one place.":"Tu información, en un solo lugar.",
 "Lock screen appearance":"Apariencia de la pantalla de bloqueo","Lock screen background":"Fondo de pantalla de bloqueo","Glass panel opacity":"Opacidad del panel de cristal","Fingerprint authentication uses Android biometric authentication. Your fingerprint data never leaves Android.":"La autenticación biométrica usa Android. Tus datos de huella nunca salen de Android.","Clear search":"Limpiar búsqueda","Aurora locked":"Aurora bloqueado","Cover image URL":"URL de imagen de portada","Close":"Cerrar",
-"Font color":"Color de fuente","Lock screen appearance":"Apariencia de la pantalla de bloqueo","Lock screen background":"Fondo de pantalla de bloqueo","Glass panel opacity":"Opacidad del panel de cristal","Fingerprint authentication uses Android biometric authentication. Your fingerprint data never leaves Android.":"La autenticación biométrica usa Android. Tus datos de huella nunca salen de Android.","Clear search":"Limpiar búsqueda","Aurora locked":"Aurora bloqueado"
+"Font color":"Color de fuente","Lock screen appearance":"Apariencia de la pantalla de bloqueo","Lock screen background":"Fondo de pantalla de bloqueo","Glass panel opacity":"Opacidad del panel de cristal","Fingerprint authentication uses Android biometric authentication. Your fingerprint data never leaves Android.":"La autenticación biométrica usa Android. Tus datos de huella nunca salen de Android.","Clear search":"Limpiar búsqueda","Aurora locked":"Aurora bloqueado",
+"Protected mode":"Modo protegido","Start protected mode":"Iniciar modo protegido","Stop":"Detener","Protected mode is not active.":"El modo protegido no está activo.","Use Android screen pinning to keep Aurora in front. Android may ask you to confirm. This is not Device Owner mode and can be exited with Android's screen-pinning controls.":"Usa la fijación de pantalla de Android para mantener Aurora en primer plano. Android puede pedirte confirmación. No es modo Device Owner y puedes salir con los controles de fijación de Android."
 };
 function translate(){
  const spanish=prefs.language==="es";
@@ -329,6 +330,16 @@ $("lock-wallpaper-file").addEventListener("change",e=>{
   if(!stored){$("lock-status").textContent=prefs.language==="es"?"No se pudo guardar el fondo.":"Could not save wallpaper.";return}
   prefs.lockWallpaperData=stored;prefs.lockWallpaperMediaType=file.type.startsWith("video/")?"video":"image";save();$("lock-status").textContent=prefs.language==="es"?"Fondo de bloqueo guardado.":"Lock screen background saved.";
  };reader.onerror=()=>{$("lock-status").textContent=prefs.language==="es"?"No se pudo leer el archivo.":"Could not read the file."};reader.readAsDataURL(file);
+});
+$("protected-mode-start").disabled=!window.AuroraAndroid?.isProtectedModeAvailable?.();
+$("protected-mode-stop").disabled=!window.AuroraAndroid?.isProtectedModeAvailable?.();
+$("protected-mode-start").addEventListener("click",()=>{
+ let ok=false;try{ok=!!window.AuroraAndroid?.startProtectedMode?.()}catch(_){}
+ $("protected-mode-status").textContent=ok?(prefs.language==="es"?"Solicitud enviada a Android. Confirma la fijación si aparece el aviso.":"Request sent to Android. Confirm screen pinning if prompted."):(prefs.language==="es"?"No se pudo iniciar el modo protegido.":"Could not start protected mode.");
+});
+$("protected-mode-stop").addEventListener("click",()=>{
+ let ok=false;try{ok=!!window.AuroraAndroid?.stopProtectedMode?.()}catch(_){}
+ $("protected-mode-status").textContent=ok?(prefs.language==="es"?"Solicitud de salida enviada a Android.":"Exit request sent to Android."):(prefs.language==="es"?"No se pudo detener el modo protegido.":"Could not stop protected mode.");
 });
 refreshLockStatus();
 
