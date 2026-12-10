@@ -276,7 +276,7 @@ class MainActivity : FragmentActivity() {
         }
 
         @JavascriptInterface
-        fun authenticateBiometric(): Boolean {
+        fun authenticateBiometric(language: String): Boolean {
             if (!isBiometricUnlockEnabled() || !isLauncherLockEnabled()) return false
             return try {
                 runOnUiThread {
@@ -293,7 +293,7 @@ class MainActivity : FragmentActivity() {
                         }
                     }
                     val prompt = BiometricPrompt(this@MainActivity, mainExecutor, callback)
-                    val info = BiometricPrompt.PromptInfo.Builder().setTitle("Unlock Aurora").setSubtitle("Confirm your identity with your fingerprint").setNegativeButtonText("Use password").setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK).build()
+                    val info = BiometricPrompt.PromptInfo.Builder().setTitle(if (language == "es") "Desbloquear Aurora" else "Unlock Aurora").setSubtitle(if (language == "es") "Confirma tu identidad con tu huella" else "Confirm your identity with your fingerprint").setNegativeButtonText(if (language == "es") "Usar contraseña" else "Use password").setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK).build()
                     prompt.authenticate(info)
                 }
                 true
