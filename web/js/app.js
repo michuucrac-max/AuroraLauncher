@@ -132,7 +132,7 @@ function renderAppPreferences(){
  });
 }
 
-function ensureWidgets(){prefs.widgets=[]}));if(!prefs.widgets.some(w=>w.id==="molly"))prefs.widgets.push({...defaults.widgets.find(w=>w.id==="molly")})}
+function ensureWidgets(){prefs.widgets=[]}
 function renderWidgets(){return}
 function addTextWidget(){const title=window.prompt("Widget title","My note");if(title===null)return;const body=window.prompt("Text to display","Write something…");if(body===null)return;prefs.widgets.push({id:"text-"+Date.now(),type:"text",title:title.trim()||"My note",body,icon:"✎",size:"medium",font:"system",style:"glass"});save();renderWidgets()}
 $("widget-add-text").addEventListener("click",addTextWidget);
