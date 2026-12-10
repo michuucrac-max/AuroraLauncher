@@ -102,3 +102,7 @@
 
 .lock-settings-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.lock-settings-actions #lock-now{grid-column:1/-1}.lock-settings-actions button:disabled{opacity:.45}
 .setting-row input[type=file]{max-width:58%;min-width:0;font-size:10px;color:var(--muted)}
+
+.settings-tabs [data-tab="layout"],.settings-page[data-page="layout"]{display:none!important}
+.lock-quick-editor-backdrop{position:fixed;inset:0;z-index:10030;display:grid;place-items:center;padding:20px;background:rgba(10,8,20,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.lock-quick-editor-backdrop[hidden]{display:none!important}
