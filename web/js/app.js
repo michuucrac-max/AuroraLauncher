@@ -196,7 +196,7 @@ function renderApps(){
  if(!list.length){const p=document.createElement("p");p.className="empty-state";p.textContent=tr("noApps");frag.append(p)}else list.forEach(a=>frag.append(appButton(a)));
  grid.replaceChildren(frag);requestAnimationFrame(()=>{scheduleIconHydration();syncRail();translate()});
 }
-function scheduleIconHydration(){
+function hydrateVisibleIcons(){
  if(!window.AuroraAndroid?.getAppIcon)return;
  const pending=[];
  document.querySelectorAll(".app-item[data-package]").forEach(button=>{
@@ -215,6 +215,11 @@ function scheduleIconHydration(){
   setTimeout(next,42);
  };
  setTimeout(next,180);
+}
+let iconHydrationFrame=0;
+function scheduleIconHydration(){
+ if(iconHydrationFrame)return;
+ iconHydrationFrame=requestAnimationFrame(()=>{iconHydrationFrame=0;hydrateVisibleIcons()});
 }
 $("drawer-content").addEventListener("scroll",()=>{scheduleIconHydration();syncRail()},{passive:true});
 function replaceFallbackIcon(button,src){const p=button.querySelector(".app-icon-fallback");if(!p)return;const img=document.createElement("img");img.className="app-icon";img.alt="";img.loading="lazy";img.src=src;img.onerror=()=>img.replaceWith(fallbackIcon(button.querySelector(".app-name")?.textContent||"App"));p.replaceWith(img)}
