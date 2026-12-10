@@ -77,7 +77,8 @@ const uiTranslations={
 "Apps you add to this workspace will appear here.":"Las aplicaciones que añadas a este espacio aparecerán aquí.","Add widget":"Añadir widget","Android widget":"Widget de Android","Workspace 2":"Espacio 2",
 "Rendering profile":"Perfil de rendimiento","Adaptive (recommended)":"Adaptativo (recomendado)","Balanced":"Equilibrado","Battery saver":"Ahorro de batería","Visual quality":"Calidad visual",
 "Performance and battery":"Rendimiento y batería","System & security":"Sistema y seguridad","Home screens":"Pantallas de inicio","Personal space":"Espacio personal","Your information, all in one place.":"Tu información, en un solo lugar.",
-"Lock screen appearance":"Apariencia de la pantalla de bloqueo","Lock screen background":"Fondo de pantalla de bloqueo","Glass panel opacity":"Opacidad del panel de cristal","Fingerprint authentication uses Android biometric authentication. Your fingerprint data never leaves Android.":"La autenticación biométrica usa Android. Tus datos de huella nunca salen de Android.","Clear search":"Limpiar búsqueda","Aurora locked":"Aurora bloqueado","Close":"Cerrar"
+"Lock screen appearance":"Apariencia de la pantalla de bloqueo","Lock screen background":"Fondo de pantalla de bloqueo","Glass panel opacity":"Opacidad del panel de cristal","Fingerprint authentication uses Android biometric authentication. Your fingerprint data never leaves Android.":"La autenticación biométrica usa Android. Tus datos de huella nunca salen de Android.","Clear search":"Limpiar búsqueda","Aurora locked":"Aurora bloqueado","Close":"Cerrar",
+"Font color":"Color de fuente","Lock screen appearance":"Apariencia de la pantalla de bloqueo","Lock screen background":"Fondo de pantalla de bloqueo","Glass panel opacity":"Opacidad del panel de cristal","Fingerprint authentication uses Android biometric authentication. Your fingerprint data never leaves Android.":"La autenticación biométrica usa Android. Tus datos de huella nunca salen de Android.","Clear search":"Limpiar búsqueda","Aurora locked":"Aurora bloqueado"
 };
 function translate(){
  const spanish=prefs.language==="es";
@@ -99,6 +100,9 @@ function translate(){
   document.querySelectorAll("[aria-label],[title]").forEach(el=>["aria-label","title"].forEach(attr=>{const original=el.dataset["original"+attr];if(original)el.setAttribute(attr,original)}));
  }
  search.placeholder=tr("searchApps");
+ const isSpanish=prefs.language==="es";
+ if(prefs.greeting==="A little space for everything."){$("greeting").textContent=isSpanish?"Un espacio para todo.":"A little space for everything.";if($("greeting-text"))$("greeting-text").value=$("greeting").textContent}
+ if(prefs.lockMessage==="Aurora is locked"&&$("lock-message"))$("lock-message").value=isSpanish?"Aurora está bloqueado":"Aurora is locked";
 }
 function fontStack(n){return ({rounded:'"Trebuchet MS","Arial Rounded MT Bold",system-ui,sans-serif',serif:'Georgia,"Times New Roman",serif',mono:'ui-monospace,Consolas,monospace',system:'system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif'})[n]||"system-ui"}
 function applyWallpaper(){
@@ -150,7 +154,7 @@ function launch(app){
  const now=Date.now(),id=app.packageName;
  if(prefs.doubleTap&&!(lastTap.id===id&&now-lastTap.time<450)){lastTap={id,time:now};$("status").textContent=prefs.language==="es"?"Toca otra vez para abrir":"Tap again to open";return}
  lastTap={id,time:now};
- if(window.AuroraAndroid&&window.AuroraAndroid.launchApp(app.packageName))$("status").textContent="Opening "+app.label;else $("status").textContent="Unable to open app";
+ if(window.AuroraAndroid&&window.AuroraAndroid.launchApp(app.packageName))$("status").textContent=(prefs.language==="es"?"Abriendo ":"Opening ")+app.label;else $("status").textContent=prefs.language==="es"?"No se pudo abrir la aplicación":"Unable to open app";
 }
 function appButton(app){
  const b=document.createElement("button");b.type="button";b.className="app-item";b.dataset.package=app.packageName;b.setAttribute("aria-label",(prefs.language==="es"?"Abrir ":"Open ")+app.label);
@@ -244,7 +248,7 @@ $("widget-grid").addEventListener("click",e=>{
 $("widget-grid").addEventListener("change",e=>{const id=e.target.dataset.widgetFont||e.target.dataset.widgetStyle,w=prefs.widgets.find(x=>x.id===id);if(!w)return;if(e.target.dataset.widgetFont)w.font=e.target.value;if(e.target.dataset.widgetStyle)w.style=e.target.value;save();renderWidgets()});
 function updateLockClock(){
  const now=new Date(),locale=prefs.language==="es"?"es":"en",hourCycle=prefs.timeFormat==="12"?"h12":"h23";
- $("aurora-lock-date").hidden=!prefs.lockShowDate;$("aurora-lock-message").textContent=prefs.lockMessage||"";
+ $("aurora-lock-date").hidden=!prefs.lockShowDate;$("aurora-lock-message").textContent=prefs.lockMessage==="Aurora is locked"&&prefs.language==="es"?"Aurora está bloqueado":(prefs.lockMessage||"");
  $("aurora-lock-clock").textContent=new Intl.DateTimeFormat(locale,{hour:"2-digit",minute:"2-digit",hourCycle}).format(now);
  $("aurora-lock-date").textContent=new Intl.DateTimeFormat(locale,{weekday:"long",day:"numeric",month:"long"}).format(now);
 }
@@ -264,7 +268,7 @@ function hideAuroraLock(){
 }
 const lockQuickBackdrop=$("lock-quick-editor-backdrop");
 function openLockQuickEditor(){
- $("quick-lock-clock-size").value=prefs.lockClockSize||92;$("quick-lock-clock-color").value=prefs.lockClockColor||"#ffffff";$("quick-lock-clock-font").value=prefs.lockClockFont||"system";$("quick-lock-show-date").checked=!!prefs.lockShowDate;$("quick-lock-message").value=prefs.lockMessage||"";
+ $("quick-lock-clock-size").value=prefs.lockClockSize||92;$("quick-lock-clock-color").value=prefs.lockClockColor||"#ffffff";$("quick-lock-clock-font").value=prefs.lockClockFont||"system";$("quick-lock-show-date").checked=!!prefs.lockShowDate;$("quick-lock-message").value=prefs.lockMessage==="Aurora is locked"&&prefs.language==="es"?"Aurora está bloqueado":(prefs.lockMessage||"");
  lockQuickBackdrop.hidden=false;
 }
 ["aurora-lock-clock","aurora-lock-date","aurora-lock-message"].forEach(id=>{
@@ -275,7 +279,7 @@ function openLockQuickEditor(){
 });
 $("lock-quick-editor-close").addEventListener("click",()=>lockQuickBackdrop.hidden=true);
 $("lock-quick-editor-save").addEventListener("click",()=>{
- prefs.lockClockSize=Number($("quick-lock-clock-size").value);prefs.lockClockColor=$("quick-lock-clock-color").value;prefs.lockClockFont=$("quick-lock-clock-font").value;prefs.lockShowDate=$("quick-lock-show-date").checked;prefs.lockMessage=$("quick-lock-message").value.trim();
+ prefs.lockClockSize=Number($("quick-lock-clock-size").value);prefs.lockClockColor=$("quick-lock-clock-color").value;prefs.lockClockFont=$("quick-lock-clock-font").value;prefs.lockShowDate=$("quick-lock-show-date").checked;const editedLockMessage=$("quick-lock-message").value.trim();prefs.lockMessage=editedLockMessage===(prefs.language==="es"?"Aurora está bloqueado":"Aurora is locked")?"Aurora is locked":editedLockMessage;
  save();apply();updateLockClock();lockQuickBackdrop.hidden=true;
 });
 window.auroraRequireLock=()=>{try{if(window.AuroraAndroid?.isLauncherLockEnabled?.())showAuroraLock()}catch(_){}};
@@ -286,7 +290,7 @@ $("aurora-unlock-form").addEventListener("submit",e=>{
  else{$("aurora-unlock-error").textContent=tr("Incorrect password");$("aurora-unlock-password").select()}
 });
 window.auroraBiometricResult=success=>{if(success){hideAuroraLock();$("status").textContent=prefs.language==="es"?"Aurora desbloqueado":"Aurora unlocked"}else $("aurora-unlock-error").textContent=prefs.language==="es"?"No se pudo verificar la huella. Usa tu contraseña.":"Fingerprint not verified. Use your password."};
-$("aurora-unlock-biometric").addEventListener("click",()=>{try{if(!window.AuroraAndroid?.authenticateBiometric?.())$("aurora-unlock-error").textContent=prefs.language==="es"?"La huella no está disponible. Usa tu contraseña.":"Fingerprint unavailable. Use your password."}catch(_){$("aurora-unlock-error").textContent="Fingerprint unavailable. Use your password."}});
+$("aurora-unlock-biometric").addEventListener("click",()=>{try{if(!window.AuroraAndroid?.authenticateBiometric?.(prefs.language))$("aurora-unlock-error").textContent=prefs.language==="es"?"La huella no está disponible. Usa tu contraseña.":"Fingerprint unavailable. Use your password."}catch(_){$("aurora-unlock-error").textContent="Fingerprint unavailable. Use your password."}});
 function refreshLockStatus(){
  let enabled=false;try{enabled=!!window.AuroraAndroid?.isLauncherLockEnabled?.()}catch(_){}
  $("lock-status").textContent=enabled?(prefs.language==="es"?"El bloqueo de Aurora está activado. Se bloqueará al apagar la pantalla.":"Aurora lock is enabled. It will activate when the screen turns off."):(prefs.language==="es"?"El bloqueo de Aurora está desactivado.":"Aurora lock is disabled.");
