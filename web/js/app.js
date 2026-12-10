@@ -86,7 +86,7 @@ function translate(){
  if(spanish){
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   let node;while(node=walker.nextNode()){
-   if(node.parentElement?.closest("[data-i18n]"))continue;
+   if(node.parentElement?.closest("[data-i18n],.app-name,.app-preferences"))continue;
    const raw=originalText.has(node)?originalText.get(node):node.nodeValue;
    if(!originalText.has(node))originalText.set(node,raw);
    const key=raw.trim();if(uiTranslations[key])node.nodeValue=raw.replace(key,uiTranslations[key]);
@@ -94,7 +94,7 @@ function translate(){
   document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{if(!el.dataset.originalPlaceholder)el.dataset.originalPlaceholder=el.placeholder;const v=uiTranslations[el.dataset.originalPlaceholder];if(v)el.placeholder=v});
   document.querySelectorAll("[aria-label],[title]").forEach(el=>["aria-label","title"].forEach(attr=>{const v=el.getAttribute(attr);if(v&&!el.dataset["original"+attr])el.dataset["original"+attr]=v;const original=el.dataset["original"+attr];if(uiTranslations[original])el.setAttribute(attr,uiTranslations[original])}));
  }else{
-  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode())if(!node.parentElement?.closest("[data-i18n]")&&originalText.has(node))node.nodeValue=originalText.get(node);
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode())if(!node.parentElement?.closest("[data-i18n],.app-name,.app-preferences")&&originalText.has(node))node.nodeValue=originalText.get(node);
   document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{if(el.dataset.originalPlaceholder)el.placeholder=el.dataset.originalPlaceholder});
   document.querySelectorAll("[aria-label],[title]").forEach(el=>["aria-label","title"].forEach(attr=>{const original=el.dataset["original"+attr];if(original)el.setAttribute(attr,original)}));
  }
