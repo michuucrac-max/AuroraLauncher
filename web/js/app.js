@@ -10,7 +10,7 @@ let prefs=load(),apps=[],active="home",category="All",drawerPage=0,touch=null,la
 const clock=$("clock"),date=$("date"),search=$("app-search"),grid=$("app-grid"),drawer=$("news-drawer");
 const iconCache=new Map();let iconQueue=[],iconHydrationActive=false;
 function load(){try{return {...defaults,...JSON.parse(localStorage.getItem(storageKey)||"{}")}}catch(_){return {...defaults}}}
-function save(){try{localStorage.setItem(storageKey,JSON.stringify(prefs));$("saved-indicator").textContent="Saved on this device"}catch(_){$("saved-indicator").textContent="Storage limit reached"}}
+function save(){try{localStorage.setItem(storageKey,JSON.stringify(prefs));$("saved-indicator").textContent=prefs.language==="es"?"Guardado en este dispositivo":"Saved on this device"}catch(_){$("saved-indicator").textContent=prefs.language==="es"?"Se alcanzó el límite de almacenamiento":"Storage limit reached"}}
 function tr(key){return (strings[prefs.language]||strings.en)[key]||uiTranslations[key]||strings.en[key]||key}
 const originalText=new WeakMap();
 const uiTranslations={
@@ -77,7 +77,7 @@ const uiTranslations={
 "Apps you add to this workspace will appear here.":"Las aplicaciones que añadas a este espacio aparecerán aquí.","Add widget":"Añadir widget","Android widget":"Widget de Android","Workspace 2":"Espacio 2",
 "Rendering profile":"Perfil de rendimiento","Adaptive (recommended)":"Adaptativo (recomendado)","Balanced":"Equilibrado","Battery saver":"Ahorro de batería","Visual quality":"Calidad visual",
 "Performance and battery":"Rendimiento y batería","System & security":"Sistema y seguridad","Home screens":"Pantallas de inicio","Personal space":"Espacio personal","Your information, all in one place.":"Tu información, en un solo lugar.",
-"Lock screen appearance":"Apariencia de la pantalla de bloqueo","Lock screen background":"Fondo de pantalla de bloqueo","Glass panel opacity":"Opacidad del panel de cristal","Fingerprint authentication uses Android biometric authentication. Your fingerprint data never leaves Android.":"La autenticación biométrica usa Android. Tus datos de huella nunca salen de Android.","Clear search":"Limpiar búsqueda","Aurora locked":"Aurora bloqueado","Close":"Cerrar",
+"Lock screen appearance":"Apariencia de la pantalla de bloqueo","Lock screen background":"Fondo de pantalla de bloqueo","Glass panel opacity":"Opacidad del panel de cristal","Fingerprint authentication uses Android biometric authentication. Your fingerprint data never leaves Android.":"La autenticación biométrica usa Android. Tus datos de huella nunca salen de Android.","Clear search":"Limpiar búsqueda","Aurora locked":"Aurora bloqueado","Cover image URL":"URL de imagen de portada","Close":"Cerrar",
 "Font color":"Color de fuente","Lock screen appearance":"Apariencia de la pantalla de bloqueo","Lock screen background":"Fondo de pantalla de bloqueo","Glass panel opacity":"Opacidad del panel de cristal","Fingerprint authentication uses Android biometric authentication. Your fingerprint data never leaves Android.":"La autenticación biométrica usa Android. Tus datos de huella nunca salen de Android.","Clear search":"Limpiar búsqueda","Aurora locked":"Aurora bloqueado"
 };
 function translate(){
@@ -103,6 +103,7 @@ function translate(){
  const isSpanish=prefs.language==="es";
  if(prefs.greeting==="A little space for everything."){$("greeting").textContent=isSpanish?"Un espacio para todo.":"A little space for everything.";if($("greeting-text"))$("greeting-text").value=$("greeting").textContent}
  if(prefs.lockMessage==="Aurora is locked"&&$("lock-message"))$("lock-message").value=isSpanish?"Aurora está bloqueado":"Aurora is locked";
+ if(typeof refreshLockStatus==="function")refreshLockStatus();
 }
 function fontStack(n){return ({rounded:'"Trebuchet MS","Arial Rounded MT Bold",system-ui,sans-serif',serif:'Georgia,"Times New Roman",serif',mono:'ui-monospace,Consolas,monospace',system:'system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif'})[n]||"system-ui"}
 function applyWallpaper(){
