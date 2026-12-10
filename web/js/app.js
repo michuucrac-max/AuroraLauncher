@@ -3,11 +3,11 @@
 const $=id=>document.getElementById(id),storageKey="aurora.preferences.v2";
 const defaults={dynamicImages:[],language:"en",theme:"system",wallpaper:"mist",accent:"#9a8bd0",wallpaperUrl:"",wallpaperData:"",wallpaperFit:"cover",wallpaperMediaType:"image",iconStyle:"squircle",font:"system",textScale:100,fontWeight:"400",timeFormat:"24",showDate:true,showClock:true,columns:4,iconSize:56,gridGap:18,showLabels:true,greeting:"A little space for everything.",sort:"alpha",hiddenApps:[],favorites:[],appOverrides:{},doubleTap:false,mollyUrl:"",weatherMood:"auto",textColor:"#252432",widgets:[],lockWallpaperData:"",lockWallpaperMediaType:"image",lockClockSize:92,lockClockColor:"#ffffff",lockClockFont:"system",lockShowDate:true,lockMessage:"Aurora is locked",lockPanelOpacity:10};
 const strings={
-en:{favorites:"Favorites",everyday:"Your everyday apps",mollyLink:"Community and website",gestureHint:"Swipe up for apps · Swipe down for web search · Swipe right for news",library:"YOUR LIBRARY",allApps:"All apps",widgets:"Widgets",widgetsSoon:"Personal dashboard",localTime:"LOCAL TIME",weather:"WEATHER",weatherSetup:"Choose a weather mood in settings. Live weather will be added later.",mollyWidget:"Your community, one tap away.",openWebsite:"Open website",latest:"THE LATEST",discover:"Discover",auroraNewsTitle:"A calmer space for your everyday apps.",auroraNewsBody:"Personalize your home screen, organize your apps and make the launcher feel like yours.",mollyNewsBody:"Updates and information from the Molly community.",home:"Home",drawer:"Drawer",searchWeb:"Search the web",searchApps:"Search apps",noApps:"No apps found.",noFavorites:"Your favorite apps will appear here.",searchPrompt:"Enter a search term.",unlockFingerprint:"Unlock with fingerprint",useFingerprint:"Use fingerprint"},
-es:{favorites:"Favoritas",everyday:"Tus aplicaciones de siempre",mollyLink:"Comunidad y sitio web",gestureHint:"Desliza arriba para apps · Abajo para buscar · Derecha para noticias",library:"TU BIBLIOTECA",allApps:"Todas las apps",widgets:"Widgets",widgetsSoon:"Panel personal",localTime:"HORA LOCAL",weather:"CLIMA",weatherSetup:"Elige un ambiente climático en ajustes. El clima en vivo llegará más adelante.",mollyWidget:"Tu comunidad, a un toque de distancia.",openWebsite:"Abrir sitio web",latest:"LO MÁS RECIENTE",discover:"Descubrir",auroraNewsTitle:"Un espacio más tranquilo para tus aplicaciones.",auroraNewsBody:"Personaliza tu inicio, organiza tus aplicaciones y haz que Aurora sea tuyo.",mollyNewsBody:"Novedades e información de la comunidad Molly.",home:"Inicio",drawer:"Cajón",searchWeb:"Buscar en Internet",searchApps:"Buscar aplicaciones",noApps:"No se encontraron aplicaciones.",noFavorites:"Tus aplicaciones favoritas aparecerán aquí.",searchPrompt:"Escribe algo para buscar.",unlockFingerprint:"Desbloquear con huella",useFingerprint:"Usar huella"}
+en:{appFolders:"Applications",organizedFolders:"Organized in folders",appFolder:"APP FOLDER",folderHint:"All your apps, neatly organized.",favorites:"Favorites",everyday:"Your everyday apps",mollyLink:"Community and website",gestureHint:"Your apps, organized in folders.",library:"YOUR LIBRARY",allApps:"All apps",widgets:"Widgets",widgetsSoon:"Personal dashboard",localTime:"LOCAL TIME",weather:"WEATHER",weatherSetup:"Choose a weather mood in settings. Live weather will be added later.",mollyWidget:"Your community, one tap away.",openWebsite:"Open website",latest:"THE LATEST",discover:"Discover",auroraNewsTitle:"A calmer space for your everyday apps.",auroraNewsBody:"Personalize your home screen, organize your apps and make the launcher feel like yours.",mollyNewsBody:"Updates and information from the Molly community.",home:"Home",drawer:"Drawer",searchWeb:"Search the web",searchApps:"Search apps",noApps:"No apps found.",noFavorites:"Your favorite apps will appear here.",searchPrompt:"Enter a search term.",unlockFingerprint:"Unlock with fingerprint",useFingerprint:"Use fingerprint"},
+es:{appFolders:"Aplicaciones",organizedFolders:"Organizadas en carpetas",appFolder:"CARPETA DE APLICACIONES",folderHint:"Todas tus aplicaciones, bien organizadas.",favorites:"Favoritas",everyday:"Tus aplicaciones de siempre",mollyLink:"Comunidad y sitio web",gestureHint:"Tus aplicaciones, organizadas en carpetas.",library:"TU BIBLIOTECA",allApps:"Todas las apps",widgets:"Widgets",widgetsSoon:"Panel personal",localTime:"HORA LOCAL",weather:"CLIMA",weatherSetup:"Elige un ambiente climático en ajustes. El clima en vivo llegará más adelante.",mollyWidget:"Tu comunidad, a un toque de distancia.",openWebsite:"Abrir sitio web",latest:"LO MÁS RECIENTE",discover:"Descubrir",auroraNewsTitle:"Un espacio más tranquilo para tus aplicaciones.",auroraNewsBody:"Personaliza tu inicio, organiza tus aplicaciones y haz que Aurora sea tuyo.",mollyNewsBody:"Novedades e información de la comunidad Molly.",home:"Inicio",drawer:"Cajón",searchWeb:"Buscar en Internet",searchApps:"Buscar aplicaciones",noApps:"No se encontraron aplicaciones.",noFavorites:"Tus aplicaciones favoritas aparecerán aquí.",searchPrompt:"Escribe algo para buscar.",unlockFingerprint:"Desbloquear con huella",useFingerprint:"Usar huella"}
 };
-let prefs=load(),apps=[],active="home",category="All",drawerPage=0,touch=null,lastTap={id:"",time:0},wallpaperObjectUrl="";
-const clock=$("clock"),date=$("date"),search=$("app-search"),grid=$("app-grid"),drawer=$("news-drawer");
+let prefs=load(),apps=[],active="home",touch=null,lastTap={id:"",time:0},wallpaperObjectUrl="";
+const clock=$("clock"),date=$("date"),drawer=$("news-drawer");
 const iconCache=new Map();let iconQueue=[],iconHydrationActive=false;
 function load(){try{return {...defaults,...JSON.parse(localStorage.getItem(storageKey)||"{}")}}catch(_){return {...defaults}}}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(prefs));$("saved-indicator").textContent=prefs.language==="es"?"Guardado en este dispositivo":"Saved on this device"}catch(_){$("saved-indicator").textContent=prefs.language==="es"?"Se alcanzó el límite de almacenamiento":"Storage limit reached"}}
@@ -56,7 +56,7 @@ const uiTranslations={
 "Where should this wallpaper appear?":"¿Dónde quieres mostrar este fondo?","Choose which screen receives the selected background.":"Elige en qué pantalla se mostrará el fondo seleccionado.",
 "Home screen only":"Solo pantalla de inicio","Lock screen only":"Solo pantalla de bloqueo","Both screens":"Ambas pantallas","Cancel":"Cancelar",
 "Preview · Lock screen":"Vista previa · Pantalla de bloqueo","Swipe up to unlock":"Desliza hacia arriba para desbloquear",
-"Edit application":"Editar aplicación","Display name":"Nombre visible","Custom icon image URL":"URL de imagen del icono","Favorite on Home":"Favorita en inicio","Hide from app drawer":"Ocultar del cajón de aplicaciones","Save":"Guardar",
+"Edit application":"Editar aplicación","Display name":"Nombre visible","Custom icon image URL":"URL de imagen del icono","Favorite on Home":"Favorita en inicio","Hide from app drawer":"Ocultar de la pantalla de inicio","Save":"Guardar",
 "Text widget":"Widget de texto","Title":"Título","Icon or emoji":"Icono o emoji","Write your text…":"Escribe tu texto…","Save widget":"Guardar widget",
 "Open website":"Abrir sitio web","Personalize your launcher":"Personaliza tu launcher","Molly's Heaven":"Molly's Heaven",
 "Local time":"Hora local","Weather":"Clima","Your text":"Tu texto","Open Molly":"Abrir Molly",
@@ -66,8 +66,8 @@ const uiTranslations={
 "Incorrect password":"Contraseña incorrecta","Aurora unlocked":"Aurora desbloqueado",
 "Choose a video smaller than 8 MB":"Elige un vídeo de menos de 8 MB","Image too large (max 1.1 MB)":"La imagen es demasiado grande (máx. 1,1 MB)",
 "Could not read this wallpaper":"No se pudo leer este fondo","Dynamic images saved in time order":"Imágenes dinámicas guardadas en orden horario",
-"All":"Todo","Utilities":"Utilidades","Productivity":"Productividad","Social":"Social","Entertainment":"Entretenimiento","Games":"Juegos","System":"Sistema","Other":"Otros",
-"Change name":"Cambiar nombre","Change icon":"Cambiar icono","Remove from Home":"Quitar del inicio","More options":"Más opciones","Move to screen":"Mover a pantalla","Move application":"Mover aplicación","Add to favorites":"Añadir a favoritos","Hide from app drawer":"Ocultar del cajón","App information":"Información de la aplicación","Uninstall application":"Desinstalar aplicación",
+"All":"Todo","Utilities":"Utilidades","Productivity":"Productividad","Social":"Social","Entertainment":"Entretenimiento","Games":"Juegos","Media":"Multimedia","System":"Sistema","Other":"Otros",
+"Change name":"Cambiar nombre","Change icon":"Cambiar icono","Remove from Home":"Quitar del inicio","More options":"Más opciones","Move to screen":"Mover a pantalla","Move application":"Mover aplicación","Add to favorites":"Añadir a favoritos","Hide from app drawer":"Ocultar del inicio","App information":"Información de la aplicación","Uninstall application":"Desinstalar aplicación",
 "Choose from gallery":"Elegir de la galería","No matching applications.":"No hay aplicaciones que coincidan.","Main workspace":"Pantalla principal","YOUR LIBRARY":"TUS APLICACIONES",
 "Open app drawer":"Abrir cajón de aplicaciones","Open feed":"Abrir Feed","Return home":"Volver al inicio","Refresh applications":"Actualizar aplicaciones","Search apps…":"Buscar aplicaciones…",
 "Home screens & widgets":"Pantallas y widgets","Screen & appearance":"Pantalla y apariencia","System & security":"Sistema y seguridad","Applications":"Aplicaciones",
@@ -167,62 +167,56 @@ function appButton(app){
  b.addEventListener("click",()=>launch(app));return b;
 }
 function fallbackIcon(label){const e=document.createElement("span");e.className="app-icon app-icon-fallback";e.textContent=label.trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();return e}
-function renderHome(){const target=$("favorite-grid"),all=visibleApps(),selected=prefs.favorites.length?all.filter(a=>prefs.favorites.includes(a.packageName)):all.slice(0,8);const frag=document.createDocumentFragment();if(!selected.length){const p=document.createElement("p");p.className="empty-state";p.textContent=tr("noFavorites");frag.append(p)}else selected.slice(0,8).forEach(a=>frag.append(appButton(a)));target.replaceChildren(frag)}
-function renderCategories(){
- const icons={All:"✨",Social:"💬",Games:"🎮",Productivity:"🗂️",Media:"🎵",Other:"📦"};
- const host=$("category-strip");
- const all=["All",...new Set(visibleApps().map(a=>a.category))];
- if(!all.includes(category))category="All";
- host.replaceChildren();
- all.forEach(cat=>{
-   const b=document.createElement("button");
-   b.type="button";
-   b.className="category-chip"+(category===cat?" active":"");
-   b.textContent=icons[cat]||"📁";
-   b.title=cat;
-   b.setAttribute("aria-label",cat);
-   b.setAttribute("aria-pressed",String(category===cat));
-   b.addEventListener("click",()=>{category=cat;drawerPage=0;renderCategories();renderApps()});
-   host.append(b);
- });
- host.hidden=false;
- $("apps-screen").dataset.categoriesReady="true";
+let activeFolder="";
+function appIconNode(app){
+ if(app.icon){const img=document.createElement("img");img.className="app-icon";img.alt="";img.src=app.icon;img.loading="eager";img.onerror=()=>img.replaceWith(fallbackIcon(app.label));return img}
+ const fallback=fallbackIcon(app.label);fallback.classList.add("app-icon-fallback");return fallback;
 }
-function renderApps(){
- const q=search.value.trim().toLocaleLowerCase();
- const list=visibleApps().filter(a=>a.label.toLocaleLowerCase().includes(q)).sort((a,b)=>prefs.sort==="favorites"?(Number(prefs.favorites.includes(b.packageName))-Number(prefs.favorites.includes(a.packageName))||a.label.localeCompare(b.label)):a.label.localeCompare(b.label));
- $("app-count").textContent=String(list.length);
+function renderHome(){
+ const host=$("folder-grid");if(!host)return;
+ const groups=new Map();visibleApps().forEach(app=>{const key=app.category||"Other";if(!groups.has(key))groups.set(key,[]);groups.get(key).push(app)});
+ const order=["Social","Productivity","Games","Media","Other"];
+ const keys=[...groups.keys()].sort((a,b)=>{const ai=order.indexOf(a),bi=order.indexOf(b);return (ai<0?99:ai)-(bi<0?99:bi)||a.localeCompare(b)});
  const frag=document.createDocumentFragment();
- if(!list.length){const p=document.createElement("p");p.className="empty-state";p.textContent=tr("noApps");frag.append(p)}else list.forEach(a=>frag.append(appButton(a)));
- grid.replaceChildren(frag);requestAnimationFrame(()=>{scheduleIconHydration();syncRail();translate()});
-}
-function hydrateVisibleIcons(){
- if(!window.AuroraAndroid?.getAppIcon)return;
- const pending=[];
- document.querySelectorAll(".app-item[data-package]").forEach(button=>{
-  if(!button.closest(".screen.active"))return;
-  const rect=button.getBoundingClientRect();if(rect.bottom<0||rect.top>window.innerHeight)return;
-  const pkg=button.dataset.package;if(!pkg)return;
-  if(iconCache.has(pkg)){const cached=iconCache.get(pkg);if(cached&&button.querySelector(".app-icon-fallback"))replaceFallbackIcon(button,cached);return}
-  if(button.querySelector(".app-icon-fallback")&&!iconQueue.includes(pkg))pending.push(pkg);
+ if(!keys.length){const empty=document.createElement("p");empty.className="empty-state";empty.textContent=prefs.language==="es"?"No hay aplicaciones disponibles.":"No applications available.";frag.append(empty)}
+ keys.forEach(key=>{
+  const list=groups.get(key),card=document.createElement("button");card.type="button";card.className="folder-card";card.setAttribute("aria-label",(prefs.language==="es"?"Abrir carpeta ":"Open folder ")+tr(key));
+  const preview=document.createElement("span");preview.className="folder-preview";
+  list.slice(0,4).forEach(app=>{const cell=document.createElement("span");cell.className="folder-preview-cell";cell.append(appIconNode(app));preview.append(cell)});
+  const meta=document.createElement("span");meta.className="folder-meta";const name=document.createElement("b");name.textContent=tr(key);
+  const count=document.createElement("small");count.textContent=String(list.length)+(prefs.language==="es"?" aplicaciones":" apps");
+  meta.append(name,count);card.append(preview,meta);card.addEventListener("click",()=>openFolder(key));frag.append(card);
  });
- iconQueue.push(...pending);if(iconHydrationActive||!iconQueue.length)return;iconHydrationActive=true;
- const next=()=>{
-  const pkg=iconQueue.shift();if(!pkg){iconHydrationActive=false;return}
-  let icon="";try{icon=window.AuroraAndroid.getAppIcon(pkg)||""}catch(_){}
-  iconCache.set(pkg,icon);
-  if(icon){apps.forEach(app=>{if(app.packageName===pkg)app.icon=icon});document.querySelectorAll(".app-item[data-package]").forEach(button=>{if(button.dataset.package===pkg)replaceFallbackIcon(button,icon)})}
-  setTimeout(next,42);
+ host.replaceChildren(frag);
+}
+function openFolder(name){
+ activeFolder=name;const list=visibleApps().filter(app=>app.category===name).sort((a,b)=>a.label.localeCompare(b.label));
+ $("folder-title").textContent=tr(name);const host=$("folder-app-grid"),frag=document.createDocumentFragment();
+ list.forEach(app=>frag.append(appButton(app)));host.replaceChildren(frag);
+ $("folder-overlay").hidden=false;document.body.classList.add("folder-open");translate();
+}
+function closeFolder(){$("folder-overlay").hidden=true;document.body.classList.remove("folder-open");activeFolder=""}
+$("folder-close").addEventListener("click",closeFolder);
+$("folder-overlay").addEventListener("click",e=>{if(e.target===$("folder-overlay"))closeFolder()});
+function replaceFallbackIcon(button,src){
+ const p=button.querySelector(".app-icon-fallback");if(!p)return;
+ const img=document.createElement("img");img.className="app-icon";img.alt="";img.loading="eager";img.src=src;
+ img.onerror=()=>img.replaceWith(fallbackIcon(button.querySelector(".app-name")?.textContent||"App"));p.replaceWith(img);
+}
+function loadAllAppIcons(){
+ if(!window.AuroraAndroid?.getAppIcon||!apps.length)return;
+ const pending=apps.filter(app=>!app.icon);let index=0;
+ const batch=()=>{
+  const stop=Math.min(index+4,pending.length);
+  for(;index<stop;index++){
+   const app=pending[index];try{app.icon=window.AuroraAndroid.getAppIcon(app.packageName)||""}catch(_){app.icon=""}
+   if(app.icon)document.querySelectorAll('.app-item[data-package="'+CSS.escape(app.packageName)+'"]').forEach(button=>replaceFallbackIcon(button,app.icon));
+  }
+  if(index<pending.length)setTimeout(batch,20);
+  else{renderHome();if(activeFolder)openFolder(activeFolder)}
  };
- setTimeout(next,180);
+ batch();
 }
-let iconHydrationFrame=0;
-function scheduleIconHydration(){
- if(iconHydrationFrame)return;
- iconHydrationFrame=requestAnimationFrame(()=>{iconHydrationFrame=0;hydrateVisibleIcons()});
-}
-$("drawer-content").addEventListener("scroll",()=>{scheduleIconHydration();syncRail()},{passive:true});
-function replaceFallbackIcon(button,src){const p=button.querySelector(".app-icon-fallback");if(!p)return;const img=document.createElement("img");img.className="app-icon";img.alt="";img.loading="lazy";img.src=src;img.onerror=()=>img.replaceWith(fallbackIcon(button.querySelector(".app-name")?.textContent||"App"));p.replaceWith(img)}
 function renderAppPreferences(){
  const host=$("app-preferences");host.replaceChildren();
  apps.map(appData).forEach(app=>{
@@ -237,7 +231,7 @@ function renderAppPreferences(){
  const categorySelect=document.createElement("select");categorySelect.setAttribute("aria-label","App category");["Social","Games","Productivity","Media","Other"].forEach(cat=>{const opt=document.createElement("option");opt.value=cat;opt.textContent=cat;opt.selected=app.category===cat;categorySelect.append(opt)});
  const saveRow=()=>{prefs.appOverrides[app.packageName]={...(prefs.appOverrides[app.packageName]||{}),name:name.value.trim()||app.label,icon:icon.value.trim()||((prefs.appOverrides[app.packageName]||{}).icon||""),category:categorySelect.value};save();renderAll()};
  name.addEventListener("change",saveRow);icon.addEventListener("change",saveRow);categorySelect.addEventListener("change",saveRow);
- row.append(name,icon,coverFile,categorySelect,fav,hide);host.append(row);
+ row.append(name,icon,coverFile,categorySelect,hide);host.append(row);
  });
 }
 
@@ -349,17 +343,7 @@ $("protected-mode-stop").addEventListener("click",()=>{
 });
 refreshLockStatus();
 
-function renderAll(){renderApps();renderHome();renderAppPreferences();requestAnimationFrame(()=>{translate();scheduleIconHydration()})}
-function go(screen){
- if(!["home","apps"].includes(screen)||screen===active)return;
- const order=["apps","home"],direction=order.indexOf(screen)>order.indexOf(active)?"next":"previous";
- active=screen;
- document.querySelectorAll(".screen").forEach(el=>{el.classList.toggle("active",el.dataset.screen===screen);el.dataset.direction=direction});
- if(screen==="apps"){$("drawer-content").scrollTop=0;requestAnimationFrame(()=>{syncRail();scheduleIconHydration()})}
- 
- syncRail();
-}
-$("drawer-search-close").addEventListener("click",()=>{search.value="";renderApps();search.focus()});
+function renderAll(){renderHome();renderAppPreferences();requestAnimationFrame(translate)}
 function showNews(){drawer.classList.add("open");drawer.setAttribute("aria-hidden","false")}
 function hideNews(){drawer.classList.remove("open");drawer.setAttribute("aria-hidden","true")}
 $("news-close").addEventListener("click",hideNews);$("news-open").addEventListener("click",showNews);
@@ -367,7 +351,7 @@ const MOLLY_INVITE="https://discord.gg/Ep5PucrYQP";function openMolly(){openExte
 ["molly-open","molly-news-open","molly-info-open"].forEach(id=>$(id).addEventListener("click",openMolly));
 $("web-search-form").addEventListener("submit",e=>{e.preventDefault();const q=$("web-search-input").value.trim();if(!q){$("web-search-input").placeholder=tr("searchPrompt");return}openExternal($("search-engine").value+encodeURIComponent(q));$("web-search-panel").hidden=true});
 const openWebSearch=()=>{$("web-search-panel").hidden=false;requestAnimationFrame(()=>$("web-search-input").focus())};const closeWebSearch=()=>{$("web-search-panel").hidden=true;$("web-search-input").blur()};$("web-search-open").addEventListener("click",openWebSearch);$("web-search-close").addEventListener("click",closeWebSearch);
-const backdrop=$("settings-backdrop");const openConfig=()=>{backdrop.hidden=false;renderAppPreferences()};$("settings-open").addEventListener("click",openConfig);$("aurora-config-open").addEventListener("click",openConfig);$("settings-close").addEventListener("click",()=>backdrop.hidden=true);backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.hidden=true});document.addEventListener("keydown",e=>{if(e.key==="Escape"){backdrop.hidden=true;hideNews();$("web-search-panel").hidden=true}});
+const backdrop=$("settings-backdrop");const openConfig=()=>{backdrop.hidden=false;renderAppPreferences()};$("settings-open").addEventListener("click",openConfig);$("aurora-config-open").addEventListener("click",openConfig);$("settings-close").addEventListener("click",()=>backdrop.hidden=true);backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.hidden=true});document.addEventListener("keydown",e=>{if(e.key==="Escape"){backdrop.hidden=true;hideNews();$("web-search-panel").hidden=true;if(!$("folder-overlay").hidden)closeFolder()}});
 document.querySelectorAll(".settings-tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".settings-tab").forEach(x=>x.classList.toggle("active",x===tab));document.querySelectorAll(".settings-page").forEach(x=>x.classList.toggle("active",x.dataset.page===tab.dataset.tab))}));
 const map={language:"language",theme:"theme",wallpaper:"wallpaper",accent:"accent","wallpaper-fit":"wallpaperFit","icon-style":"iconStyle",font:"font","text-scale":"textScale","font-weight":"fontWeight","time-format":"timeFormat","show-date":"showDate","show-clock":"showClock",columns:"columns","icon-size":"iconSize","grid-gap":"gridGap","show-labels":"showLabels","greeting-text":"greeting",sort:"sort","double-tap":"doubleTap","weather-mood":"weatherMood","text-color":"textColor","lock-clock-size":"lockClockSize","lock-clock-color":"lockClockColor","lock-clock-font":"lockClockFont","lock-show-date":"lockShowDate","lock-message":"lockMessage","lock-panel-opacity":"lockPanelOpacity"};
 function sync(){Object.entries(map).forEach(([id,key])=>{const el=$(id);if(el){if(el.type==="checkbox")el.checked=!!prefs[key];else el.value=prefs[key]??""}});$("wallpaper-url").value=prefs.wallpaperUrl||"";$("text-scale-value").textContent=prefs.textScale+"%";$("icon-size-value").textContent=prefs.iconSize+" px";$("grid-gap-value").textContent=prefs.gridGap+" px";$("lock-clock-size-value").textContent=(prefs.lockClockSize||92)+" px";$("lock-panel-opacity-value").textContent=(prefs.lockPanelOpacity||0)+"%"}
@@ -395,13 +379,13 @@ $("dynamic-images").addEventListener("change",e=>{
  })
 });
 $("settings-reset").addEventListener("click",()=>{if(wallpaperObjectUrl){URL.revokeObjectURL(wallpaperObjectUrl);wallpaperObjectUrl=""}prefs={...defaults};sync();apply();save();renderAll()});
-function loadApps(){try{if(!window.AuroraAndroid){apps=[];$("status").textContent=prefs.language==="es"?"Modo de vista previa":"Preview mode"}else{apps=JSON.parse(window.AuroraAndroid.getApps()).map(x=>({label:String(x.label||"App"),packageName:String(x.packageName||""),icon:String(x.icon||"")})).filter(x=>x.packageName);$("status").textContent=prefs.language==="es"?"Aplicaciones cargadas":"Apps loaded"}}catch(_){apps=[];$("status").textContent=prefs.language==="es"?"No se pudieron cargar las aplicaciones":"Could not load apps"}renderAll()}
-$("refresh-button").addEventListener("click",loadApps);search.addEventListener("input",()=>{drawerPage=0;renderApps()});
+function loadApps(){try{if(!window.AuroraAndroid){apps=[];$("status").textContent=prefs.language==="es"?"Modo de vista previa":"Preview mode"}else{apps=JSON.parse(window.AuroraAndroid.getApps()).map(x=>({label:String(x.label||"App"),packageName:String(x.packageName||""),icon:String(x.icon||"")})).filter(x=>x.packageName);$("status").textContent=prefs.language==="es"?"Aplicaciones cargadas":"Apps loaded"}}catch(_){apps=[];$("status").textContent=prefs.language==="es"?"No se pudieron cargar las aplicaciones":"Could not load apps"}renderAll();loadAllAppIcons()}
+$("refresh-button").addEventListener("click",loadApps);
 const launcher=$("launcher");
 launcher.addEventListener("touchstart",e=>{
  if(e.touches.length!==1)return;
  const target=e.target;
- if(target.closest("button,a,input,select,textarea,.topbar,.drawer-content,.drawer-category-dock,.settings-backdrop,.news-drawer,.web-search-panel,.widget-controls")){touch=null;return}
+ if(target.closest("button,a,input,select,textarea,.topbar,.settings-backdrop,.news-drawer,.web-search-panel,.widget-controls,.folder-overlay")){touch=null;return}
  touch={x:e.touches[0].clientX,y:e.touches[0].clientY,at:Date.now()};
 },{passive:true});
 launcher.addEventListener("touchend",e=>{
@@ -418,21 +402,6 @@ launcher.addEventListener("touchend",e=>{
  if(active==="home"&&ay>ax*1.8&&ay>140&&dy<0)go("apps")
 },{passive:true});
 launcher.addEventListener("touchcancel",()=>{touch=null},{passive:true});
-function syncRail(){
- const c=$("drawer-content"),r=$("drawer-scroll-rail"),t=$("drawer-scroll-thumb");if(!c||!r||!t)return;
- const max=c.scrollHeight-c.clientHeight;if(max<=2){r.setAttribute("aria-hidden","true");r.setAttribute("aria-valuenow","0");return}
- r.removeAttribute("aria-hidden");const h=Math.max(34,r.clientHeight*c.clientHeight/c.scrollHeight),travel=Math.max(0,r.clientHeight-h),p=c.scrollTop/max;
- t.style.height=h+"px";t.style.top=travel*p+"px";r.setAttribute("aria-valuenow",String(Math.round(p*100)));
-}
-(function(){
- const r=$("drawer-scroll-rail"),c=$("drawer-content");if(!r||!c)return;let down=false,y=0,s=0;
- const move=e=>{if(!down)return;const t=$("drawer-scroll-thumb"),range=Math.max(1,r.clientHeight-t.offsetHeight),max=c.scrollHeight-c.clientHeight;c.scrollTop=Math.max(0,Math.min(max,s+(e.clientY-y)*max/range))};
- const up=()=>{down=false;document.removeEventListener("pointermove",move);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up)};
- r.addEventListener("pointerdown",e=>{if(c.scrollHeight<=c.clientHeight+2)return;e.preventDefault();down=true;y=e.clientY;s=c.scrollTop;const t=$("drawer-scroll-thumb");if(!t.contains(e.target)){const b=r.getBoundingClientRect(),p=Math.max(0,Math.min(1,(e.clientY-b.top-t.offsetHeight/2)/Math.max(1,b.height-t.offsetHeight)));c.scrollTop=p*(c.scrollHeight-c.clientHeight);y=e.clientY;s=c.scrollTop}document.addEventListener("pointermove",move,{passive:false});document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up)});
- r.addEventListener("keydown",e=>{const n=Math.max(80,c.clientHeight*.65);if(e.key==="ArrowDown"||e.key==="PageDown"){e.preventDefault();c.scrollBy({top:n,behavior:"smooth"})}else if(e.key==="ArrowUp"||e.key==="PageUp"){e.preventDefault();c.scrollBy({top:-n,behavior:"smooth"})}else if(e.key==="Home"){e.preventDefault();c.scrollTo({top:0,behavior:"smooth"})}else if(e.key==="End"){e.preventDefault();c.scrollTo({top:c.scrollHeight,behavior:"smooth"})}});
- window.addEventListener("resize",syncRail,{passive:true});requestAnimationFrame(syncRail);
-})();
-
 sync();apply();loadApps();updateClock();setInterval(()=>{updateClock();updateLockClock();if(prefs.wallpaper==="dynamic")applyWallpaper()},60000);
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{if(prefs.theme==="system")apply()});
 })();
