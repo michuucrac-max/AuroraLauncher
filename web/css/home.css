@@ -191,3 +191,20 @@ body.video-wallpaper .launcher{z-index:1}
 #apps-screen.active .drawer-content{display:block!important;flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;padding:0 2px 22px!important}
 #apps-screen.active .drawer-app-grid{display:grid!important;flex:none!important;min-height:auto!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:none!important;grid-auto-rows:auto!important;align-content:start!important;gap:18px 8px!important;padding:4px 0 28px!important}
 #apps-screen.active .drawer-app-grid .app-item{min-height:auto!important;justify-content:flex-start!important;padding:8px 2px!important;gap:8px!important}
+
+
+/* App drawer: visible, draggable scroll indicator */
+#apps-screen.active .scroll-rail{
+ position:absolute!important;z-index:30!important;top:82px!important;right:2px!important;bottom:10px!important;
+ width:22px!important;display:block!important;opacity:1!important;pointer-events:auto!important;
+ border-radius:999px;background:color-mix(in srgb,var(--surface) 58%,transparent);
+ touch-action:none;user-select:none
+}
+#apps-screen.active .scroll-rail[aria-hidden="true"]{opacity:0!important;pointer-events:none!important}
+#apps-screen.active .scroll-rail span{
+ position:absolute!important;left:8px!important;right:8px!important;width:auto!important;
+ min-height:34px!important;border-radius:999px;background:var(--accent);
+ box-shadow:0 1px 8px rgba(30,20,50,.22);touch-action:none
+}
+#apps-screen.active .drawer-content{padding-right:30px!important;scrollbar-width:none!important}
+#apps-screen.active .drawer-content::-webkit-scrollbar{display:none!important}
