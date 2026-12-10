@@ -211,6 +211,25 @@ class MainActivity : FragmentActivity() {
                 true
             } catch (_: Exception) { false }
         }
+        @JavascriptInterface
+        fun startProtectedMode(): Boolean {
+            return try {
+                runOnUiThread { try { startLockTask() } catch (_: Exception) {} }
+                true
+            } catch (_: Exception) { false }
+        }
+
+        @JavascriptInterface
+        fun stopProtectedMode(): Boolean {
+            return try {
+                runOnUiThread { try { stopLockTask() } catch (_: Exception) {} }
+                true
+            } catch (_: Exception) { false }
+        }
+
+        @JavascriptInterface
+        fun isProtectedModeAvailable(): Boolean = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP
+
         private fun deriveLockHash(password: CharArray, salt: ByteArray): ByteArray {
             val spec = PBEKeySpec(password, salt, 180_000, 256)
             return try { SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded }
