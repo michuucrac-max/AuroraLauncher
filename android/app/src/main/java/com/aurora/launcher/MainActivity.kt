@@ -292,7 +292,8 @@ class MainActivity : FragmentActivity() {
                             runOnUiThread { webView.evaluateJavascript("window.auroraBiometricResult?.(false)", null) }
                         }
                     }
-                    val prompt = BiometricPrompt(this@MainActivity, mainExecutor, callback)
+                    val executor = java.util.concurrent.Executor { command -> runOnUiThread { command.run() } }
+                    val prompt = BiometricPrompt(this@MainActivity, executor, callback)
                     val info = BiometricPrompt.PromptInfo.Builder().setTitle(if (language == "es") "Desbloquear Aurora" else "Unlock Aurora").setSubtitle(if (language == "es") "Confirma tu identidad con tu huella" else "Confirm your identity with your fingerprint").setNegativeButtonText(if (language == "es") "Usar contraseña" else "Use password").setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK).build()
                     prompt.authenticate(info)
                 }
