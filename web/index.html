@@ -11,15 +11,12 @@
 <header class="topbar"><span class="brand">aurora</span><div class="topbar-actions"><button class="icon-button" id="news-open" aria-label="News">◷</button><button class="icon-button" id="web-search-open" aria-label="Web search">⌕</button><button class="icon-button" id="refresh-button" aria-label="Refresh apps">↻</button><button class="icon-button settings-trigger" id="settings-open" aria-label="Aurora Config">⚙</button></div></header>
 <section class="screen active" id="home-screen" data-screen="home">
 <section class="welcome" id="welcome"><p class="date" id="date"></p><h1 class="clock" id="clock">--:--</h1><p class="greeting" id="greeting">A little space for everything.</p></section>
-<section class="home-shortcuts"><div class="section-heading"><h2 data-i18n="favorites">Favorites</h2><span class="muted" data-i18n="everyday">Your everyday apps</span></div><div id="favorite-grid" class="app-grid compact-grid"></div></section>
+<section class="home-shortcuts"><div class="section-heading"><h2 data-i18n="appFolders">Applications</h2><span class="muted" data-i18n="organizedFolders">Organized in folders</span></div><div id="folder-grid" class="folder-grid"></div></section>
 <section class="quick-links"><button id="molly-open" class="quick-link" type="button"><span class="quick-icon">M</span><span><b>Molly</b><small data-i18n="mollyLink">Community and website</small></span><span class="quick-arrow">↗</span></button><button id="aurora-config-open" class="quick-link" type="button"><span class="quick-icon">⚙</span><span><b>Aurora Config</b><small>Personalize your launcher</small></span><span class="quick-arrow">›</span></button></section>
-<p class="home-hint" data-i18n="gestureHint">Swipe up for apps · Swipe down for web search · Swipe right for news</p>
+<p class="home-hint" data-i18n="folderHint">All your apps, neatly organized.</p>
 </section>
-<section class="screen" id="apps-screen" data-screen="apps" aria-label="Application drawer">
-<div class="drawer-heading"><div><p class="eyebrow" data-i18n="library">YOUR LIBRARY</p><h1 data-i18n="allApps">All apps</h1></div><span id="app-count" class="muted"></span></div>
-<div class="drawer-search-field" id="drawer-search-field"><input id="app-search" type="search" placeholder="Search apps" autocomplete="off" aria-label="Search apps"><button id="drawer-search-close" type="button" aria-label="Clear search">×</button></div>
-<div class="drawer-content" id="drawer-content"><div id="app-grid" class="app-grid drawer-app-grid" aria-live="polite"></div></div><div class="scroll-rail" id="drawer-scroll-rail" role="scrollbar" aria-label="Desplazamiento de aplicaciones" aria-controls="drawer-content" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><span id="drawer-scroll-thumb"></span></div>
-</section>
+
+<div class="folder-overlay" id="folder-overlay" hidden><section class="folder-panel" role="dialog" aria-modal="true" aria-labelledby="folder-title"><header class="folder-header"><div><p class="eyebrow" data-i18n="appFolder">APP FOLDER</p><h2 id="folder-title"></h2></div><button class="icon-button" id="folder-close" type="button" aria-label="Close folder">×</button></header><div class="folder-app-grid" id="folder-app-grid"></div></section></div>
 <section class="screen" id="news-screen" data-screen="news" aria-label="Information and news">
 <div class="screen-title"><div><p class="eyebrow" data-i18n="latest">THE LATEST</p><h1 data-i18n="discover">Discover</h1></div></div>
 <article class="news-card featured-news"><p class="eyebrow">AURORA</p><h2 data-i18n="auroraNewsTitle">A calmer space for your everyday apps.</h2><p data-i18n="auroraNewsBody">Personalize your home screen, organize your apps and make the launcher feel like yours.</p></article>
