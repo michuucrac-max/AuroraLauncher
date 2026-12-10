@@ -164,3 +164,13 @@ body.video-wallpaper .launcher{z-index:1}
 .web-search-row button{width:58px;border-radius:17px;font-size:22px}
 .web-search-panel select{font-size:13px;padding:11px}
 .search-panel-close{position:absolute;top:12px;right:14px;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--text);font-size:22px}
+
+
+/* Aurora Lite: stable 0.3.5 base, reduced to the essentials. */
+#widgets-screen,#news-screen,.news-drawer,.web-search-panel{display:none!important}
+#news-open,#web-search-open,.home-hint{display:none!important}
+.quick-links button:first-child{display:none!important}
+.quick-links{margin-top:20px}
+.settings-tabs [data-tab="layout"],.settings-tabs [data-tab="general"],
+.settings-page[data-page="layout"],.settings-page[data-page="general"]{display:none!important}
+.settings-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
