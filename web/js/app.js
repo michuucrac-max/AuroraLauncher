@@ -194,7 +194,7 @@ function renderApps(){
  $("app-count").textContent=String(list.length);
  const frag=document.createDocumentFragment();
  if(!list.length){const p=document.createElement("p");p.className="empty-state";p.textContent=tr("noApps");frag.append(p)}else list.forEach(a=>frag.append(appButton(a)));
- grid.replaceChildren(frag);requestAnimationFrame(()=>{scheduleIconHydration();translate()});
+ grid.replaceChildren(frag);requestAnimationFrame(()=>{scheduleIconHydration();syncRail();translate()});
 }
 function scheduleIconHydration(){
  if(!window.AuroraAndroid?.getAppIcon)return;
