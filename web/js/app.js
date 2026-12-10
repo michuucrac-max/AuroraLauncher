@@ -227,6 +227,91 @@ $("widget-grid").addEventListener("click",e=>{
  if(a==="delete"&&w.type==="text")prefs.widgets.splice(i,1);save();renderWidgets();
 });
 $("widget-grid").addEventListener("change",e=>{const id=e.target.dataset.widgetFont||e.target.dataset.widgetStyle,w=prefs.widgets.find(x=>x.id===id);if(!w)return;if(e.target.dataset.widgetFont)w.font=e.target.value;if(e.target.dataset.widgetStyle)w.style=e.target.value;save();renderWidgets()});
+function updateLockClock(){
+ const now=new Date(),locale=prefs.language==="es"?"es":"en",hourCycle=prefs.timeFormat==="12"?"h12":"h23";
+ $("aurora-lock-date").hidden=!prefs.lockShowDate;$("aurora-lock-message").textContent=prefs.lockMessage||"";
+ $("aurora-lock-clock").textContent=new Intl.DateTimeFormat(locale,{hour:"2-digit",minute:"2-digit",hourCycle}).format(now);
+ $("aurora-lock-date").textContent=new Intl.DateTimeFormat(locale,{weekday:"long",day:"numeric",month:"long"}).format(now);
+}
+function showAuroraLock(){
+ const screen=$("aurora-lock-screen");if(!screen)return;
+ screen.hidden=false;screen.classList.add("visible");$("aurora-unlock-password").value="";$("aurora-unlock-error").textContent="";updateLockClock();$("wallpaper-video").pause();
+ $("aurora-unlock-biometric").hidden=!window.AuroraAndroid?.isBiometricUnlockEnabled?.();
+ const lockVideo=$("aurora-lock-video");
+ if(prefs.lockWallpaperMediaType==="video"&&prefs.lockWallpaperData){lockVideo.src=prefs.lockWallpaperData;lockVideo.preload="metadata";lockVideo.hidden=false;lockVideo.muted=true;lockVideo.play().catch(()=>{})}
+ else{lockVideo.pause();lockVideo.removeAttribute("src");lockVideo.hidden=true}
+ screen.style.backgroundImage=prefs.lockWallpaperMediaType==="video"?"linear-gradient(160deg,rgba(12,10,24,.35),rgba(18,12,35,.48))":(prefs.lockWallpaperData?'linear-gradient(160deg,rgba(12,10,24,.38),rgba(18,12,35,.52)),url("'+prefs.lockWallpaperData+'")':"linear-gradient(160deg,rgba(12,10,24,.42),rgba(18,12,35,.58))");
+}
+function hideAuroraLock(){
+ const screen=$("aurora-lock-screen");screen.classList.remove("visible");screen.hidden=true;
+ $("aurora-unlock-password").value="";$("aurora-unlock-error").textContent="";
+ $("aurora-lock-video").pause();$("aurora-lock-video").removeAttribute("src");$("aurora-lock-video").hidden=true;applyWallpaper();
+}
+const lockQuickBackdrop=$("lock-quick-editor-backdrop");
+function openLockQuickEditor(){
+ $("quick-lock-clock-size").value=prefs.lockClockSize||92;$("quick-lock-clock-color").value=prefs.lockClockColor||"#ffffff";$("quick-lock-clock-font").value=prefs.lockClockFont||"system";$("quick-lock-show-date").checked=!!prefs.lockShowDate;$("quick-lock-message").value=prefs.lockMessage||"";
+ lockQuickBackdrop.hidden=false;
+}
+["aurora-lock-clock","aurora-lock-date","aurora-lock-message"].forEach(id=>{
+ let hold=null;const target=$(id);
+ target.addEventListener("pointerdown",()=>{hold=setTimeout(()=>{hold=null;openLockQuickEditor()},620)});
+ ["pointerup","pointercancel","pointerleave"].forEach(type=>target.addEventListener(type,()=>{if(hold){clearTimeout(hold);hold=null}}));
+ target.addEventListener("contextmenu",e=>e.preventDefault());
+});
+$("lock-quick-editor-close").addEventListener("click",()=>lockQuickBackdrop.hidden=true);
+$("lock-quick-editor-save").addEventListener("click",()=>{
+ prefs.lockClockSize=Number($("quick-lock-clock-size").value);prefs.lockClockColor=$("quick-lock-clock-color").value;prefs.lockClockFont=$("quick-lock-clock-font").value;prefs.lockShowDate=$("quick-lock-show-date").checked;prefs.lockMessage=$("quick-lock-message").value.trim();
+ save();apply();updateLockClock();lockQuickBackdrop.hidden=true;
+});
+window.auroraRequireLock=()=>{try{if(window.AuroraAndroid?.isLauncherLockEnabled?.())showAuroraLock()}catch(_){}};
+window.auroraCheckLock=()=>{try{if(window.AuroraAndroid?.isLauncherLockEnabled?.()&&window.AuroraAndroid?.isLauncherLockRequired?.())showAuroraLock()}catch(_){}};
+$("aurora-unlock-form").addEventListener("submit",e=>{
+ e.preventDefault();const password=$("aurora-unlock-password").value;let valid=false;try{valid=!!window.AuroraAndroid?.verifyLauncherLock?.(password)}catch(_){}
+ if(valid){hideAuroraLock();$("status").textContent=prefs.language==="es"?"Aurora desbloqueado":"Aurora unlocked"}
+ else{$("aurora-unlock-error").textContent=tr("Incorrect password");$("aurora-unlock-password").select()}
+});
+window.auroraBiometricResult=success=>{if(success){hideAuroraLock();$("status").textContent=prefs.language==="es"?"Aurora desbloqueado":"Aurora unlocked"}else $("aurora-unlock-error").textContent=prefs.language==="es"?"No se pudo verificar la huella. Usa tu contraseña.":"Fingerprint not verified. Use your password."};
+$("aurora-unlock-biometric").addEventListener("click",()=>{try{if(!window.AuroraAndroid?.authenticateBiometric?.())$("aurora-unlock-error").textContent=prefs.language==="es"?"La huella no está disponible. Usa tu contraseña.":"Fingerprint unavailable. Use your password."}catch(_){$("aurora-unlock-error").textContent="Fingerprint unavailable. Use your password."}});
+function refreshLockStatus(){
+ let enabled=false;try{enabled=!!window.AuroraAndroid?.isLauncherLockEnabled?.()}catch(_){}
+ $("lock-status").textContent=enabled?(prefs.language==="es"?"El bloqueo de Aurora está activado. Se bloqueará al apagar la pantalla.":"Aurora lock is enabled. It will activate when the screen turns off."):(prefs.language==="es"?"El bloqueo de Aurora está desactivado.":"Aurora lock is disabled.");
+ $("lock-disable").disabled=!enabled;$("lock-now").disabled=!enabled;$("lock-biometric").checked=!!window.AuroraAndroid?.isBiometricUnlockEnabled?.();$("lock-biometric").disabled=!enabled||!window.AuroraAndroid?.isBiometricAvailable?.();
+}
+$("lock-biometric").addEventListener("change",()=>{
+ let ok=false;try{ok=!!window.AuroraAndroid?.setBiometricUnlock?.($("lock-biometric").checked)}catch(_){}
+ if(!ok){$("lock-biometric").checked=false;$("lock-status").textContent=prefs.language==="es"?"Primero activa el bloqueo de Aurora y registra una huella en Android.":"Enable Aurora lock and enroll a fingerprint in Android first."}
+ else $("lock-status").textContent=$("lock-biometric").checked?(prefs.language==="es"?"Desbloqueo por huella activado.":"Fingerprint unlock enabled."):(prefs.language==="es"?"Desbloqueo por huella desactivado.":"Fingerprint unlock disabled.");
+});
+$("lock-enable").addEventListener("click",()=>{
+ const password=$("lock-password").value,confirm=$("lock-password-confirm").value;
+ if(password.length<4||password.length>64){$("lock-status").textContent=prefs.language==="es"?"Usa una contraseña de entre 4 y 64 caracteres.":"Use a password between 4 and 64 characters.";return}
+ if(password!==confirm){$("lock-status").textContent=prefs.language==="es"?"Las contraseñas no coinciden.":"The passwords do not match.";return}
+ let ok=false;try{ok=!!window.AuroraAndroid?.configureLauncherLock?.(password)}catch(_){}
+ $("lock-status").textContent=ok?(prefs.language==="es"?"Bloqueo de Aurora activado. Se bloqueará al apagar la pantalla.":"Aurora lock enabled. It will lock when the screen turns off."):(prefs.language==="es"?"No se pudo guardar la contraseña en este dispositivo.":"Could not save the lock password on this device.");
+ if(ok){$("lock-password").value="";$("lock-password-confirm").value="";refreshLockStatus()}
+});
+$("lock-disable").addEventListener("click",()=>{
+ const password=$("lock-current-password").value;let ok=false;try{ok=!!window.AuroraAndroid?.disableLauncherLock?.(password)}catch(_){}
+ $("lock-status").textContent=ok?(prefs.language==="es"?"El bloqueo de Aurora está desactivado.":"Aurora lock is disabled."):(prefs.language==="es"?"La contraseña actual es incorrecta.":"The current password is incorrect.");
+ if(ok){$("lock-current-password").value="";refreshLockStatus()}
+});
+$("lock-now").addEventListener("click",()=>{
+ let ok=false;try{ok=!!window.AuroraAndroid?.requireLauncherLockNow?.()}catch(_){}
+ if(ok){backdrop.hidden=true;showAuroraLock()}else $("lock-status").textContent=prefs.language==="es"?"Activa primero el bloqueo de Aurora.":"Enable Aurora lock first.";
+});
+$("lock-wallpaper-file").addEventListener("change",e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ if(file.size>25*1024*1024){$("lock-status").textContent=prefs.language==="es"?"El fondo supera el límite de 25 MB.":"Wallpaper exceeds the 25 MB limit.";return}
+ const reader=new FileReader();reader.onload=()=>{
+  const data=String(reader.result||"");let stored="";
+  try{stored=window.AuroraAndroid?.saveLockWallpaper?.(data,file.type.startsWith("video/")?"video":"image")||""}catch(_){}
+  if(!stored&&file.size<=1100000)stored=data;
+  if(!stored){$("lock-status").textContent=prefs.language==="es"?"No se pudo guardar el fondo.":"Could not save wallpaper.";return}
+  prefs.lockWallpaperData=stored;prefs.lockWallpaperMediaType=file.type.startsWith("video/")?"video":"image";save();$("lock-status").textContent=prefs.language==="es"?"Fondo de bloqueo guardado.":"Lock screen background saved.";
+ };reader.onerror=()=>{$("lock-status").textContent=prefs.language==="es"?"No se pudo leer el archivo.":"Could not read the file."};reader.readAsDataURL(file);
+});
+refreshLockStatus();
+
 function renderAll(){renderApps();renderHome();renderAppPreferences();requestAnimationFrame(()=>{translate();scheduleIconHydration()})}
 function go(screen){
  if(!["home","apps"].includes(screen)||screen===active)return;
@@ -295,29 +380,8 @@ launcher.addEventListener("touchend",e=>{
  if(active==="home"&&ay>ax*1.8&&ay>140&&dy<0)go("apps")
 },{passive:true});
 launcher.addEventListener("touchcancel",()=>{touch=null},{passive:true});
-const rail=$("scroll-rail"),thumb=$("scroll-thumb");
-function syncRail(){
- const el=$("drawer-content");
- const max=el.scrollHeight-el.clientHeight;
- if(max<=2){rail.style.opacity="0";rail.setAttribute("aria-hidden","true");return}
- rail.style.opacity="1";rail.setAttribute("aria-hidden","false");
- const ratio=el.clientHeight/el.scrollHeight;
- const thumbPercent=Math.max(12,ratio*100);
- thumb.style.height=thumbPercent+"%";
- thumb.style.top=(el.scrollTop/max)*(100-thumbPercent)+"%";
-}
-$("drawer-content").addEventListener("scroll",syncRail,{passive:true});
-window.addEventListener("resize",syncRail);
-let railDrag=false;
-rail.addEventListener("pointerdown",e=>{railDrag=true;rail.setPointerCapture(e.pointerId);moveRail(e)});
-rail.addEventListener("pointermove",e=>{if(railDrag)moveRail(e)});
-rail.addEventListener("pointerup",()=>railDrag=false);
-function moveRail(e){
- const r=rail.getBoundingClientRect(),p=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
- const el=$("drawer-content");
- el.scrollTop=p*(el.scrollHeight-el.clientHeight);
-}
+function syncRail(){}
 
-sync();apply();loadApps();updateClock();syncRail();setInterval(()=>{updateClock();if(prefs.wallpaper==="dynamic")applyWallpaper()},60000);
+sync();apply();loadApps();updateClock();setInterval(()=>{updateClock();updateLockClock();if(prefs.wallpaper==="dynamic")applyWallpaper()},60000);
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{if(prefs.theme==="system")apply()});
 })();
