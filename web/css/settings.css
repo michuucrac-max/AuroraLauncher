@@ -171,10 +171,37 @@ body.video-wallpaper .launcher{z-index:1}
 #news-open,#web-search-open,.home-hint{display:none!important}
 .quick-links button:first-child{display:none!important}
 .quick-links{margin-top:20px}
-.settings-tabs [data-tab="layout"],.settings-tabs [data-tab="general"],
-.settings-page[data-page="layout"],.settings-page[data-page="general"]{display:none!important}
+.settings-tabs [data-tab="layout"],.settings-page[data-page="layout"]{display:none!important}
 .settings-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 
 .lock-settings-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.lock-settings-actions #lock-now{grid-column:1/-1}.lock-settings-actions button:disabled{opacity:.45}
 .setting-row input[type=file]{max-width:58%;min-width:0;font-size:10px;color:var(--muted)}
+
+.aurora-lock-screen{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:calc(var(--system-top,24px) + 20px) 22px calc(var(--system-bottom,18px) + 20px);color:#fff;background:linear-gradient(160deg,rgba(12,10,24,.42),rgba(18,12,35,.58));backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.aurora-lock-screen[hidden]{display:none!important}
+.aurora-lock-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.aurora-lock-content{position:relative;z-index:1;width:min(100%,390px);display:flex;flex-direction:column;align-items:center;text-align:center;padding:25px 19px;border:1px solid rgba(255,255,255,.2);border-radius:26px;background:rgba(255,255,255,var(--lock-panel-opacity,.10));box-shadow:0 20px 65px rgba(0,0,0,.2)}
+.aurora-lock-date{margin:0 0 8px;font-size:12px;text-transform:capitalize;opacity:.9}
+.aurora-lock-clock{font-size:var(--lock-clock-size,92px)!important;font-weight:300;letter-spacing:-.07em;line-height:1.1;color:var(--lock-clock-color,#fff)!important;font-family:var(--lock-clock-font,var(--title-font))!important}
+.aurora-lock-message{margin:14px 0 18px;font-size:12px;opacity:.88}
+#aurora-unlock-form{width:100%;display:grid;gap:10px;text-align:left}
+#aurora-unlock-form label{font-size:11px}
+#aurora-unlock-password{width:100%;min-height:46px;padding:10px 13px;border:1px solid rgba(255,255,255,.35);border-radius:13px;background:rgba(255,255,255,.14);color:#fff;font:inherit}
+#aurora-unlock-password::placeholder{color:rgba(255,255,255,.65)}
+#aurora-unlock-form button{min-height:43px;border:0;border-radius:13px;background:#fff;color:#29213d;font:inherit;font-size:11px;font-weight:750}
+#aurora-unlock-error{min-height:17px;margin:0;color:#ffe0e8;font-size:10px;text-align:center}
+.biometric-unlock-button{display:block;width:100%;margin:0 0 9px;padding:11px 14px;border:1px solid rgba(255,255,255,.3);border-radius:13px;background:rgba(255,255,255,.16);color:inherit;font:inherit;font-size:11px;backdrop-filter:blur(12px)}
+.biometric-unlock-button[hidden]{display:none!important}
+.lock-quick-editor-backdrop{z-index:10030;place-items:center;padding:20px}
+.lock-quick-editor{width:min(100%,410px);max-height:84dvh;overflow:auto;padding:18px;border:1px solid var(--line);border-radius:22px;background:var(--surface-strong);color:var(--text)}
+.lock-quick-editor header,.lock-quick-editor footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lock-quick-editor h2{margin:0;font-size:17px}
+.lock-quick-editor header button{width:32px;height:32px;border:0;border-radius:9px;background:var(--surface);color:var(--text);font-size:18px}
+.lock-quick-editor label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:11px}
+.lock-quick-editor input[type=range]{width:45%;accent-color:var(--accent)}
+.lock-quick-editor input[type=color]{width:45px;height:32px;border:0;background:transparent}
+.lock-quick-editor input:not([type]),.lock-quick-editor select{max-width:58%;min-width:110px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text)}
+.lock-quick-editor footer{margin-top:14px}
+.lock-quick-editor footer button{width:100%;min-height:42px;border:0;border-radius:12px;background:var(--accent);color:white;font:inherit;font-size:11px;font-weight:700}
+
