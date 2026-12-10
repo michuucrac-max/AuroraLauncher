@@ -72,3 +72,5 @@
 
 .file-star{width:46px;height:46px;font-size:30px}
 .file-star:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+
+.setting-row input[type="color"]{width:48px;height:38px;padding:3px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
