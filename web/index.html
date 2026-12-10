@@ -75,5 +75,13 @@
 <p class="settings-hint" id="lock-status" role="status">Lock screen is disabled.</p></div></section>
 </div><footer class="settings-footer"><button class="text-button" id="settings-reset">Reset defaults</button><span class="saved-indicator" id="saved-indicator">Saved on this device</span></footer>
 </section></div>
+<div class="lock-quick-editor-backdrop" id="lock-quick-editor-backdrop" hidden><section class="lock-quick-editor glass-panel" role="dialog" aria-modal="true" aria-labelledby="lock-quick-editor-title"><header><h2 id="lock-quick-editor-title">Edit lock screen</h2><button id="lock-quick-editor-close" type="button" aria-label="Close">×</button></header><label>Clock size <input id="quick-lock-clock-size" type="range" min="56" max="132" step="2"></label><label>Clock color <input id="quick-lock-clock-color" type="color"></label><label>Clock font <select id="quick-lock-clock-font"><option value="system">System</option><option value="rounded">Rounded</option><option value="serif">Serif</option><option value="mono">Monospace</option><option value="humanist">Humanist</option><option value="geometric">Geometric</option><option value="condensed">Condensed</option><option value="elegant">Elegant</option></select></label><label class="editor-check"><span>Show date</span><input id="quick-lock-show-date" type="checkbox"></label><label>Message <input id="quick-lock-message" maxlength="48"></label><footer><button id="lock-quick-editor-save" type="button">Save changes</button></footer></section></div>
+<section class="aurora-lock-screen" id="aurora-lock-screen" hidden aria-label="Aurora locked">
+ <video id="aurora-lock-video" class="aurora-lock-video" playsinline loop hidden></video>
+ <div class="aurora-lock-content"><p class="aurora-lock-date" id="aurora-lock-date"></p><time class="aurora-lock-clock" id="aurora-lock-clock">--:--</time><p class="aurora-lock-message" id="aurora-lock-message">Aurora is locked</p>
+  <button id="aurora-unlock-biometric" class="biometric-unlock-button" type="button" data-i18n="useFingerprint" hidden>Use fingerprint</button>
+  <form id="aurora-unlock-form"><label for="aurora-unlock-password">Enter your password</label><input id="aurora-unlock-password" type="password" autocomplete="current-password" required maxlength="64" placeholder="Password"><button type="submit">Unlock</button><p id="aurora-unlock-error" role="alert"></p></form>
+ </div>
+</section>
 <script src="js/app.js"></script>
 </body></html>
