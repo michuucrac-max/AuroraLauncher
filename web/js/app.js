@@ -1,17 +1,104 @@
 (() => {
 "use strict";
 const $=id=>document.getElementById(id),storageKey="aurora.preferences.v2";
-const defaults={dynamicImages:[],language:"en",theme:"system",wallpaper:"mist",accent:"#9a8bd0",wallpaperUrl:"",wallpaperData:"",wallpaperFit:"cover",wallpaperMediaType:"image",iconStyle:"squircle",font:"system",textScale:100,fontWeight:"400",timeFormat:"24",showDate:true,showClock:true,columns:4,iconSize:56,gridGap:18,showLabels:true,greeting:"A little space for everything.",sort:"alpha",hiddenApps:[],favorites:[],appOverrides:{},doubleTap:false,mollyUrl:"",weatherMood:"auto",textColor:"#252432",widgets:[]};
+const defaults={dynamicImages:[],language:"en",theme:"system",wallpaper:"mist",accent:"#9a8bd0",wallpaperUrl:"",wallpaperData:"",wallpaperFit:"cover",wallpaperMediaType:"image",iconStyle:"squircle",font:"system",textScale:100,fontWeight:"400",timeFormat:"24",showDate:true,showClock:true,columns:4,iconSize:56,gridGap:18,showLabels:true,greeting:"A little space for everything.",sort:"alpha",hiddenApps:[],favorites:[],appOverrides:{},doubleTap:false,mollyUrl:"",weatherMood:"auto",textColor:"#252432",widgets:[],lockWallpaperData:"",lockWallpaperMediaType:"image",lockClockSize:92,lockClockColor:"#ffffff",lockClockFont:"system",lockShowDate:true,lockMessage:"Aurora is locked",lockPanelOpacity:10};
 const strings={
 en:{favorites:"Favorites",everyday:"Your everyday apps",mollyLink:"Community and website",gestureHint:"Swipe up for apps · Swipe down for web search · Swipe right for news",library:"YOUR LIBRARY",allApps:"All apps",widgets:"Widgets",widgetsSoon:"Personal dashboard",localTime:"LOCAL TIME",weather:"WEATHER",weatherSetup:"Choose a weather mood in settings. Live weather will be added later.",mollyWidget:"Your community, one tap away.",openWebsite:"Open website",latest:"THE LATEST",discover:"Discover",auroraNewsTitle:"A calmer space for your everyday apps.",auroraNewsBody:"Personalize your home screen, organize your apps and make the launcher feel like yours.",mollyNewsBody:"Updates and information from the Molly community.",home:"Home",drawer:"Drawer",searchWeb:"Search the web",searchApps:"Search apps",noApps:"No apps in this category.",noFavorites:"Your favorite apps will appear here.",searchPrompt:"Enter a search term."},
 es:{favorites:"Favoritas",everyday:"Tus aplicaciones de siempre",mollyLink:"Comunidad y sitio web",gestureHint:"Desliza arriba para apps · Abajo para buscar · Derecha para noticias",library:"TU BIBLIOTECA",allApps:"Todas las apps",widgets:"Widgets",widgetsSoon:"Panel personal",localTime:"HORA LOCAL",weather:"CLIMA",weatherSetup:"Elige un ambiente climático en ajustes. El clima en vivo llegará más adelante.",mollyWidget:"Tu comunidad, a un toque de distancia.",openWebsite:"Abrir sitio web",latest:"LO MÁS RECIENTE",discover:"Descubrir",auroraNewsTitle:"Un espacio más tranquilo para tus aplicaciones.",auroraNewsBody:"Personaliza tu inicio, organiza tus aplicaciones y haz que Aurora sea tuyo.",mollyNewsBody:"Novedades e información de la comunidad Molly.",home:"Inicio",drawer:"Cajón",searchWeb:"Buscar en Internet",searchApps:"Buscar aplicaciones",noApps:"No hay aplicaciones en esta categoría.",noFavorites:"Tus aplicaciones favoritas aparecerán aquí.",searchPrompt:"Escribe algo para buscar."}
 };
 let prefs=load(),apps=[],active="home",category="All",drawerPage=0,touch=null,lastTap={id:"",time:0},wallpaperObjectUrl="";
 const clock=$("clock"),date=$("date"),search=$("app-search"),grid=$("app-grid"),drawer=$("news-drawer");
+const iconCache=new Map();let iconQueue=[],iconHydrationActive=false;
 function load(){try{return {...defaults,...JSON.parse(localStorage.getItem(storageKey)||"{}")}}catch(_){return {...defaults}}}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(prefs));$("saved-indicator").textContent="Saved on this device"}catch(_){$("saved-indicator").textContent="Storage limit reached"}}
-function tr(key){return (strings[prefs.language]||strings.en)[key]||strings.en[key]||key}
-function translate(){document.documentElement.lang=prefs.language;document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=tr(el.dataset.i18n)});search.placeholder=tr("searchApps")}
+function tr(key){return (strings[prefs.language]||strings.en)[key]||uiTranslations[key]||strings.en[key]||key}
+const originalText=new WeakMap();
+const uiTranslations={
+"Personalize your launcher":"Personaliza tu launcher","Personalize your home screen":"Personaliza tu pantalla de inicio",
+"Personalize your launcher settings":"Personaliza los ajustes del launcher","Personalize your launcher.":"Personaliza tu launcher.",
+"Refresh apps":"Actualizar aplicaciones","Application drawer":"Cajón de aplicaciones","Information and news":"Información y novedades",
+"YOUR SPACE":"TU ESPACIO","Add your own cards or use real widgets from installed Android apps.":"Añade tus propias tarjetas o usa widgets de las aplicaciones Android instaladas.",
+"Apps":"Aplicaciones","Text":"Texto","Search apps":"Buscar aplicaciones","Close search":"Cerrar búsqueda",
+"Search anything…":"Busca cualquier cosa…","Ready":"Listo","AURORA · CONFIGURATION":"AURORA · CONFIGURACIÓN",
+"Appearance":"Apariencia","Layout":"Diseño","General":"General","Atmosphere":"Ambiente","Language":"Idioma",
+"Color theme":"Tema de color","Follow device":"Seguir al dispositivo","Light":"Claro","Dark":"Oscuro",
+"Glass background":"Fondo de cristal","System live wallpaper (Zedge / Android)":"Fondo animado del sistema (Zedge / Android)","Choose Android live wallpaper":"Elegir fondo animado de Android","Choose System live wallpaper to show the animated wallpaper already applied in Android or Zedge, instead of covering it with an Aurora background.":"Elige Fondo animado del sistema para mostrar el fondo aplicado en Android o Zedge, sin cubrirlo con el fondo de Aurora.","Soft mist":"Niebla suave","Lavender haze":"Bruma lavanda","Blue hour":"Hora azul","Rose glow":"Resplandor rosa","Midnight":"Medianoche","Dynamic · time of day":"Dinámico · hora del día",
+"Accent color":"Color de acento","Custom background URL":"URL del fondo personalizado","Background image / video":"Imagen o vídeo de fondo",
+"Choose background":"Elegir fondo","Sound in video wallpaper":"Sonido en el fondo de vídeo",
+"Video sound is off by default. Turn it on only when you want the background audio.":"El sonido del vídeo está desactivado por defecto. Actívalo cuando quieras escuchar el audio del fondo.",
+"Lock screen wallpaper":"Fondo de la pantalla de bloqueo","Preview lock screen":"Previsualizar pantalla de bloqueo",
+"Aurora uses its own lock screen inside the launcher. Images and videos can be used as its background.":"Aurora utiliza su propia pantalla de bloqueo dentro del launcher. Puedes usar imágenes y vídeos como fondo.",
+"Dynamic images (morning, day, sunset, night)":"Imágenes dinámicas (mañana, día, atardecer, noche)",
+"Add dynamic images":"Añadir imágenes dinámicas","Background fit":"Ajuste del fondo","Cover":"Cubrir","Contain":"Contener","Stretch":"Estirar",
+"Typography":"Tipografía","General font":"Fuente general","Title font":"Fuente de títulos","Description font":"Fuente de descripciones",
+"System":"Sistema","Rounded":"Redondeada","Serif":"Serif","Monospace":"Monoespaciada","Humanist":"Humanista","Geometric":"Geométrica","Condensed":"Condensada","Elegant":"Elegante",
+"Text size":"Tamaño del texto","Font weight":"Grosor de fuente","Regular":"Normal","Medium":"Medio","Semibold":"Seminegrita",
+"Clock":"Reloj","Time format":"Formato de hora","24-hour":"24 horas","12-hour":"12 horas","Show date":"Mostrar fecha","Show clock":"Mostrar reloj",
+"Home screen":"Pantalla de inicio","App columns":"Columnas de aplicaciones","3 columns":"3 columnas","4 columns":"4 columnas","5 columns":"5 columnas","6 columns":"6 columnas",
+"Icon size":"Tamaño de icono","Icon style":"Estilo de icono","Squircle":"Cuadrado redondeado","Circle":"Círculo","Square":"Cuadrado","Teardrop":"Gota",
+"Grid spacing":"Espaciado de cuadrícula","Show app names":"Mostrar nombres de aplicaciones","Greeting":"Saludo","Require double tap to open apps":"Exigir dos toques para abrir aplicaciones",
+"App organization":"Organización de aplicaciones","Sort applications":"Ordenar aplicaciones","Alphabetical":"Alfabéticamente","Favorites first":"Favoritas primero",
+"Change an app's display name, icon URL, visibility and favorites.":"Cambia el nombre, la URL del icono, la visibilidad y los favoritos de una aplicación.",
+"Aurora lock screen":"Pantalla de bloqueo de Aurora","Create a password of at least 4 characters. Aurora will lock automatically when the phone screen turns off.":"Crea una contraseña de al menos 4 caracteres. Aurora se bloqueará automáticamente cuando se apague la pantalla del teléfono.",
+"New password":"Nueva contraseña","Confirm password":"Confirmar contraseña","Current password (to disable)":"Contraseña actual (para desactivar)",
+"At least 4 characters":"Al menos 4 caracteres","Repeat password":"Repite la contraseña","Current password":"Contraseña actual",
+"Enable / update lock":"Activar / actualizar bloqueo","Disable lock":"Desactivar bloqueo","Lock now":"Bloquear ahora",
+"Lock screen is disabled.":"La pantalla de bloqueo está desactivada.","Default launcher":"Launcher predeterminado",
+"Set Aurora as the app that opens when you press the Home button. Android will ask you to confirm.":"Establece Aurora como la aplicación que se abre al pulsar el botón de inicio. Android te pedirá confirmación.",
+"Set Aurora as default":"Establecer Aurora como predeterminado","Protected mode":"Modo protegido",
+"Use Android screen pinning to keep Aurora in front. Android may ask you to confirm; this is not Device Owner mode and can still be exited using the system's screen-pinning controls.":"Usa la fijación de pantalla de Android para mantener Aurora en primer plano. Android puede pedir confirmación; esto no es el modo Propietario del dispositivo y se puede salir mediante los controles del sistema.",
+"Start protected mode":"Iniciar modo protegido","Stop":"Detener","Protected mode is not active.":"El modo protegido no está activo.",
+"Web integrations":"Integraciones web","The Molly community widget is built in and opens the official Molly's Heaven server.":"El widget de la comunidad Molly está integrado y abre el servidor oficial Molly's Heaven.",
+"Dynamic background":"Fondo dinámico","Weather mood":"Ambiente del clima","Time of day":"Hora del día","Sunny":"Soleado","Cloudy":"Nublado","Rainy":"Lluvioso","Night":"Noche",
+"Automatic live weather needs a weather service and location permission. This selector lets you preview a mood without sharing your location.":"El clima en directo requiere un servicio meteorológico y permiso de ubicación. Este selector permite previsualizar un ambiente sin compartir tu ubicación.",
+"Saved on this device":"Guardado en este dispositivo","Reset defaults":"Restablecer valores","Close settings":"Cerrar ajustes",
+"Aurora is locked":"Aurora está bloqueado","Enter your password":"Introduce tu contraseña","Password":"Contraseña","Unlock":"Desbloquear",
+"Where should this wallpaper appear?":"¿Dónde quieres mostrar este fondo?","Choose which screen receives the selected background.":"Elige en qué pantalla se mostrará el fondo seleccionado.",
+"Home screen only":"Solo pantalla de inicio","Lock screen only":"Solo pantalla de bloqueo","Both screens":"Ambas pantallas","Cancel":"Cancelar",
+"Preview · Lock screen":"Vista previa · Pantalla de bloqueo","Swipe up to unlock":"Desliza hacia arriba para desbloquear",
+"Edit application":"Editar aplicación","Display name":"Nombre visible","Custom icon image URL":"URL de imagen del icono","Favorite on Home":"Favorita en inicio","Hide from app drawer":"Ocultar del cajón de aplicaciones","Save":"Guardar",
+"Text widget":"Widget de texto","Title":"Título","Icon or emoji":"Icono o emoji","Write your text…":"Escribe tu texto…","Save widget":"Guardar widget",
+"Open website":"Abrir sitio web","Personalize your launcher":"Personaliza tu launcher","Molly's Heaven":"Molly's Heaven",
+"Local time":"Hora local","Weather":"Clima","Your text":"Tu texto","Open Molly":"Abrir Molly",
+"Open app":"Abrir aplicación","Show app":"Mostrar aplicación","Hide app":"Ocultar aplicación",
+"Your favorite apps will appear here.":"Tus aplicaciones favoritas aparecerán aquí.","No apps found.":"No se encontraron aplicaciones.",
+"Tap again to open":"Toca otra vez para abrir","Unable to open app":"No se pudo abrir la aplicación","Opening":"Abriendo",
+"Incorrect password":"Contraseña incorrecta","Aurora unlocked":"Aurora desbloqueado",
+"Choose a video smaller than 8 MB":"Elige un vídeo de menos de 8 MB","Image too large (max 1.1 MB)":"La imagen es demasiado grande (máx. 1,1 MB)",
+"Could not read this wallpaper":"No se pudo leer este fondo","Dynamic images saved in time order":"Imágenes dinámicas guardadas en orden horario",
+"All":"Todo","Utilities":"Utilidades","Productivity":"Productividad","Social":"Social","Entertainment":"Entretenimiento","Games":"Juegos","System":"Sistema","Other":"Otros",
+"Change name":"Cambiar nombre","Change icon":"Cambiar icono","Remove from Home":"Quitar del inicio","More options":"Más opciones","Move to screen":"Mover a pantalla","Move application":"Mover aplicación","Add to favorites":"Añadir a favoritos","Hide from app drawer":"Ocultar del cajón","App information":"Información de la aplicación","Uninstall application":"Desinstalar aplicación",
+"Choose from gallery":"Elegir de la galería","No matching applications.":"No hay aplicaciones que coincidan.","Main workspace":"Pantalla principal","YOUR LIBRARY":"TUS APLICACIONES",
+"Open app drawer":"Abrir cajón de aplicaciones","Open feed":"Abrir Feed","Return home":"Volver al inicio","Refresh applications":"Actualizar aplicaciones","Search apps…":"Buscar aplicaciones…",
+"Home screens & widgets":"Pantallas y widgets","Screen & appearance":"Pantalla y apariencia","System & security":"Sistema y seguridad","Applications":"Aplicaciones",
+"Edit application":"Editar aplicación","Application icon":"Icono de aplicación","Show on Home":"Mostrar en inicio","Place on screen":"Colocar en pantalla","No apps found.":"No se encontraron aplicaciones.",
+"At a glance":"De un vistazo","＋ Add widget":"＋ Añadir widget","＋ Android widget":"＋ Widget de Android","＋ Add screen":"＋ Añadir pantalla","Edit home":"Editar inicio","Done":"Listo",
+"Widget size":"Tamaño del widget","Small":"Pequeño","Medium":"Mediano","Wide":"Ancho","Appearance":"Apariencia","Glass":"Cristal","Gradient":"Degradado","Solid":"Sólido","Place on screen":"Colocar en pantalla","Main workspace":"Pantalla principal","Main":"Principal","Delete":"Eliminar",
+"Apps you add to this workspace will appear here.":"Las aplicaciones que añadas a este espacio aparecerán aquí.","Add widget":"Añadir widget","Android widget":"Widget de Android","Workspace 2":"Espacio 2",
+"Rendering profile":"Perfil de rendimiento","Adaptive (recommended)":"Adaptativo (recomendado)","Balanced":"Equilibrado","Battery saver":"Ahorro de batería","Visual quality":"Calidad visual",
+"Performance and battery":"Rendimiento y batería","System & security":"Sistema y seguridad","Home screens":"Pantallas de inicio","Personal space":"Espacio personal","Your information, all in one place.":"Tu información, en un solo lugar."
+};
+function translate(){
+ const spanish=prefs.language==="es";
+ document.documentElement.lang=spanish?"es":"en";
+ document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=tr(el.dataset.i18n)});
+ if(spanish){
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let node;while(node=walker.nextNode()){
+   if(node.parentElement?.closest("[data-i18n]"))continue;
+   const raw=originalText.has(node)?originalText.get(node):node.nodeValue;
+   if(!originalText.has(node))originalText.set(node,raw);
+   const key=raw.trim();if(uiTranslations[key])node.nodeValue=raw.replace(key,uiTranslations[key]);
+  }
+  document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{if(!el.dataset.originalPlaceholder)el.dataset.originalPlaceholder=el.placeholder;const v=uiTranslations[el.dataset.originalPlaceholder];if(v)el.placeholder=v});
+  document.querySelectorAll("[aria-label],[title]").forEach(el=>["aria-label","title"].forEach(attr=>{const v=el.getAttribute(attr);if(v&&!el.dataset["original"+attr])el.dataset["original"+attr]=v;const original=el.dataset["original"+attr];if(uiTranslations[original])el.setAttribute(attr,uiTranslations[original])}));
+ }else{
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode())if(!node.parentElement?.closest("[data-i18n]")&&originalText.has(node))node.nodeValue=originalText.get(node);
+  document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{if(el.dataset.originalPlaceholder)el.placeholder=el.dataset.originalPlaceholder});
+  document.querySelectorAll("[aria-label],[title]").forEach(el=>["aria-label","title"].forEach(attr=>{const original=el.dataset["original"+attr];if(original)el.setAttribute(attr,original)}));
+ }
+ search.placeholder=tr("searchApps");
+}
 function fontStack(n){return ({rounded:'"Trebuchet MS","Arial Rounded MT Bold",system-ui,sans-serif',serif:'Georgia,"Times New Roman",serif',mono:'ui-monospace,Consolas,monospace',system:'system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif'})[n]||"system-ui"}
 function applyWallpaper(){
  let preset=prefs.wallpaper;
@@ -42,7 +129,7 @@ function applyWallpaper(){
 function apply(){
  const root=document.documentElement;
  if(prefs.theme==="system")root.removeAttribute("data-theme");else root.dataset.theme=prefs.theme;
- root.style.setProperty("--accent",prefs.accent);root.style.setProperty("--text",prefs.textColor||"#252432");root.style.setProperty("--font-family",fontStack(prefs.font));root.style.setProperty("--text-scale",String(prefs.textScale/100));root.style.setProperty("--columns",prefs.columns);root.style.setProperty("--icon-size",prefs.iconSize+"px");root.style.setProperty("--grid-gap",prefs.gridGap+"px");root.style.setProperty("--app-font-weight",prefs.fontWeight);root.dataset.iconStyle=prefs.iconStyle||"squircle";
+ root.style.setProperty("--accent",prefs.accent);root.style.setProperty("--text",prefs.textColor||"#252432");root.style.setProperty("--font-family",fontStack(prefs.font));root.style.setProperty("--lock-clock-size",(prefs.lockClockSize||92)+"px");root.style.setProperty("--lock-clock-color",prefs.lockClockColor||"#ffffff");root.style.setProperty("--lock-clock-font",fontStack(prefs.lockClockFont||"system"));root.style.setProperty("--lock-panel-opacity",String((prefs.lockPanelOpacity||0)/100));root.style.setProperty("--text-scale",String(prefs.textScale/100));root.style.setProperty("--columns",prefs.columns);root.style.setProperty("--icon-size",prefs.iconSize+"px");root.style.setProperty("--grid-gap",prefs.gridGap+"px");root.style.setProperty("--app-font-weight",prefs.fontWeight);root.dataset.iconStyle=prefs.iconStyle||"squircle";
  document.body.classList.toggle("hide-labels",!prefs.showLabels);$("date").hidden=!prefs.showDate;$("clock").hidden=!prefs.showClock;$("greeting").textContent=prefs.greeting;
  applyWallpaper();translate();updateClock();
 }
@@ -65,13 +152,13 @@ function launch(app){
  if(window.AuroraAndroid&&window.AuroraAndroid.launchApp(app.packageName))$("status").textContent="Opening "+app.label;else $("status").textContent="Unable to open app";
 }
 function appButton(app){
- const b=document.createElement("button");b.type="button";b.className="app-item";b.setAttribute("aria-label","Open "+app.label);
- let icon;if(app.icon){icon=document.createElement("img");icon.src=app.icon;icon.alt="";icon.loading="lazy";icon.className="app-icon";icon.onerror=()=>{icon.replaceWith(fallbackIcon(app.label))}}else icon=fallbackIcon(app.label);
+ const b=document.createElement("button");b.type="button";b.className="app-item";b.dataset.package=app.packageName;b.setAttribute("aria-label",(prefs.language==="es"?"Abrir ":"Open ")+app.label);
+ let icon;if(app.icon){icon=document.createElement("img");icon.src=app.icon;icon.alt="";icon.loading="lazy";icon.className="app-icon";icon.onerror=()=>{icon.replaceWith(fallbackIcon(app.label))}}else{icon=fallbackIcon(app.label);icon.classList.add("app-icon-fallback");}
  const label=document.createElement("span");label.className="app-name";label.textContent=app.label;label.style.fontWeight=prefs.fontWeight;b.append(icon,label);
  if(prefs.favorites.includes(app.packageName)){const star=document.createElement("span");star.className="app-favorite";star.textContent="★";b.append(star)}
  b.addEventListener("click",()=>launch(app));return b;
 }
-function fallbackIcon(label){const e=document.createElement("span");e.className="app-icon";e.textContent=label.trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();return e}
+function fallbackIcon(label){const e=document.createElement("span");e.className="app-icon app-icon-fallback";e.textContent=label.trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();return e}
 function renderHome(){const target=$("favorite-grid"),all=visibleApps(),selected=prefs.favorites.length?all.filter(a=>prefs.favorites.includes(a.packageName)):all.slice(0,8);const frag=document.createDocumentFragment();if(!selected.length){const p=document.createElement("p");p.className="empty-state";p.textContent=tr("noFavorites");frag.append(p)}else selected.slice(0,8).forEach(a=>frag.append(appButton(a)));target.replaceChildren(frag)}
 function renderCategories(){
  const icons={All:"✨",Social:"💬",Games:"🎮",Productivity:"🗂️",Media:"🎵",Other:"📦"};
@@ -95,25 +182,20 @@ function renderCategories(){
 }
 function renderApps(){
  const q=search.value.trim().toLocaleLowerCase();
- let list=visibleApps().filter(a=>(category==="All"||a.category===category)&&a.label.toLocaleLowerCase().includes(q));
- list.sort((a,b)=>prefs.sort==="favorites"?(Number(prefs.favorites.includes(b.packageName))-Number(prefs.favorites.includes(a.packageName))||a.label.localeCompare(b.label)):a.label.localeCompare(b.label));
- const pageSize=16,pageCount=Math.max(1,Math.ceil(list.length/pageSize));
- drawerPage=Math.min(drawerPage,pageCount-1);
- const start=drawerPage*pageSize,shown=list.slice(start,start+pageSize);
+ const list=visibleApps().filter(a=>a.label.toLocaleLowerCase().includes(q)).sort((a,b)=>a.label.localeCompare(b.label));
  $("app-count").textContent=String(list.length);
  const frag=document.createDocumentFragment();
- if(!shown.length){const p=document.createElement("p");p.className="empty-state";p.textContent=tr("noApps");frag.append(p)}
- else shown.forEach(a=>frag.append(appButton(a)));
- grid.replaceChildren(frag);
- $("drawer-page-label").textContent=(drawerPage+1)+" / "+pageCount;
- $("drawer-pagination").hidden=pageCount<=1;
- $("drawer-page-prev").disabled=drawerPage===0;
- $("drawer-page-next").disabled=drawerPage>=pageCount-1;
- $("drawer-content").scrollTop=0;
- requestAnimationFrame(syncRail);
+ if(!list.length){const p=document.createElement("p");p.className="empty-state";p.textContent=tr("noApps");frag.append(p)}else list.forEach(a=>frag.append(appButton(a)));
+ grid.replaceChildren(frag);requestAnimationFrame(()=>{scheduleIconHydration();translate()});
 }
-$("drawer-page-prev").addEventListener("click",()=>{if(drawerPage>0){drawerPage--;renderApps()}});
-$("drawer-page-next").addEventListener("click",()=>{drawerPage++;renderApps()});
+function scheduleIconHydration(){
+ if(iconHydrationActive||!window.AuroraAndroid?.getAppIcon)return;
+ const pending=[];document.querySelectorAll(".app-item[data-package]").forEach(button=>{const pkg=button.dataset.package;if(!pkg)return;if(iconCache.has(pkg)){if(button.querySelector(".app-icon-fallback"))replaceFallbackIcon(button,iconCache.get(pkg));return}if(button.querySelector(".app-icon-fallback")&&!iconQueue.includes(pkg))pending.push(pkg)});
+ iconQueue.push(...pending);if(!iconQueue.length)return;iconHydrationActive=true;
+ const next=()=>{const pkg=iconQueue.shift();if(!pkg){iconHydrationActive=false;return}let icon="";try{icon=window.AuroraAndroid.getAppIcon(pkg)||""}catch(_){}if(icon){iconCache.set(pkg,icon);apps.forEach(app=>{if(app.packageName===pkg)app.icon=icon});document.querySelectorAll(".app-item[data-package]").forEach(button=>{if(button.dataset.package===pkg)replaceFallbackIcon(button,icon)})}setTimeout(next,42)};
+ setTimeout(next,180);
+}
+function replaceFallbackIcon(button,src){const p=button.querySelector(".app-icon-fallback");if(!p)return;const img=document.createElement("img");img.className="app-icon";img.alt="";img.loading="lazy";img.src=src;img.onerror=()=>img.replaceWith(fallbackIcon(button.querySelector(".app-name")?.textContent||"App"));p.replaceWith(img)}
 function renderAppPreferences(){
  const host=$("app-preferences");host.replaceChildren();
  apps.map(appData).forEach(app=>{
@@ -145,7 +227,7 @@ $("widget-grid").addEventListener("click",e=>{
  if(a==="delete"&&w.type==="text")prefs.widgets.splice(i,1);save();renderWidgets();
 });
 $("widget-grid").addEventListener("change",e=>{const id=e.target.dataset.widgetFont||e.target.dataset.widgetStyle,w=prefs.widgets.find(x=>x.id===id);if(!w)return;if(e.target.dataset.widgetFont)w.font=e.target.value;if(e.target.dataset.widgetStyle)w.style=e.target.value;save();renderWidgets()});
-function renderAll(){renderCategories();renderApps();renderHome();renderAppPreferences();requestAnimationFrame(syncRail)}
+function renderAll(){renderApps();renderHome();renderAppPreferences();requestAnimationFrame(()=>{translate();scheduleIconHydration()})}
 function go(screen){
  if(!["home","apps"].includes(screen)||screen===active)return;
  const order=["apps","home"],direction=order.indexOf(screen)>order.indexOf(active)?"next":"previous";
@@ -155,8 +237,7 @@ function go(screen){
  
  syncRail();
 }
-$("drawer-search-toggle").addEventListener("click",()=>{$("drawer-search-field").hidden=false;$("app-search").focus()});
-$("drawer-search-close").addEventListener("click",()=>{$("drawer-search-field").hidden=true;search.value="";renderApps()});
+$("drawer-search-close").addEventListener("click",()=>{search.value="";renderApps();search.focus()});
 function showNews(){drawer.classList.add("open");drawer.setAttribute("aria-hidden","false")}
 function hideNews(){drawer.classList.remove("open");drawer.setAttribute("aria-hidden","true")}
 $("news-close").addEventListener("click",hideNews);$("news-open").addEventListener("click",showNews);
@@ -166,9 +247,9 @@ $("web-search-form").addEventListener("submit",e=>{e.preventDefault();const q=$(
 const openWebSearch=()=>{$("web-search-panel").hidden=false;requestAnimationFrame(()=>$("web-search-input").focus())};const closeWebSearch=()=>{$("web-search-panel").hidden=true;$("web-search-input").blur()};$("web-search-open").addEventListener("click",openWebSearch);$("web-search-close").addEventListener("click",closeWebSearch);
 const backdrop=$("settings-backdrop");const openConfig=()=>{backdrop.hidden=false;renderAppPreferences()};$("settings-open").addEventListener("click",openConfig);$("aurora-config-open").addEventListener("click",openConfig);$("settings-close").addEventListener("click",()=>backdrop.hidden=true);backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.hidden=true});document.addEventListener("keydown",e=>{if(e.key==="Escape"){backdrop.hidden=true;hideNews();$("web-search-panel").hidden=true}});
 document.querySelectorAll(".settings-tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".settings-tab").forEach(x=>x.classList.toggle("active",x===tab));document.querySelectorAll(".settings-page").forEach(x=>x.classList.toggle("active",x.dataset.page===tab.dataset.tab))}));
-const map={language:"language",theme:"theme",wallpaper:"wallpaper",accent:"accent","wallpaper-fit":"wallpaperFit","icon-style":"iconStyle",font:"font","text-scale":"textScale","font-weight":"fontWeight","time-format":"timeFormat","show-date":"showDate","show-clock":"showClock",columns:"columns","icon-size":"iconSize","grid-gap":"gridGap","show-labels":"showLabels","greeting-text":"greeting",sort:"sort","double-tap":"doubleTap","weather-mood":"weatherMood","text-color":"textColor"};
-function sync(){Object.entries(map).forEach(([id,key])=>{const el=$(id);if(el){if(el.type==="checkbox")el.checked=!!prefs[key];else el.value=prefs[key]??""}});$("wallpaper-url").value=prefs.wallpaperUrl||"";$("text-scale-value").textContent=prefs.textScale+"%";$("icon-size-value").textContent=prefs.iconSize+" px";$("grid-gap-value").textContent=prefs.gridGap+" px"}
-Object.entries(map).forEach(([id,key])=>$(id).addEventListener("input",e=>{const el=e.currentTarget;prefs[key]=el.type==="checkbox"?el.checked:(["textScale","iconSize","gridGap","columns"].includes(key)?Number(el.value):el.value);if(id==="text-scale")$("text-scale-value").textContent=prefs.textScale+"%";if(id==="icon-size")$("icon-size-value").textContent=prefs.iconSize+" px";if(id==="grid-gap")$("grid-gap-value").textContent=prefs.gridGap+" px";apply();save();if(key==="language")renderAll()}));
+const map={language:"language",theme:"theme",wallpaper:"wallpaper",accent:"accent","wallpaper-fit":"wallpaperFit","icon-style":"iconStyle",font:"font","text-scale":"textScale","font-weight":"fontWeight","time-format":"timeFormat","show-date":"showDate","show-clock":"showClock",columns:"columns","icon-size":"iconSize","grid-gap":"gridGap","show-labels":"showLabels","greeting-text":"greeting",sort:"sort","double-tap":"doubleTap","weather-mood":"weatherMood","text-color":"textColor","lock-clock-size":"lockClockSize","lock-clock-color":"lockClockColor","lock-clock-font":"lockClockFont","lock-show-date":"lockShowDate","lock-message":"lockMessage","lock-panel-opacity":"lockPanelOpacity"};
+function sync(){Object.entries(map).forEach(([id,key])=>{const el=$(id);if(el){if(el.type==="checkbox")el.checked=!!prefs[key];else el.value=prefs[key]??""}});$("wallpaper-url").value=prefs.wallpaperUrl||"";$("text-scale-value").textContent=prefs.textScale+"%";$("icon-size-value").textContent=prefs.iconSize+" px";$("grid-gap-value").textContent=prefs.gridGap+" px";$("lock-clock-size-value").textContent=(prefs.lockClockSize||92)+" px";$("lock-panel-opacity-value").textContent=(prefs.lockPanelOpacity||0)+"%"}
+Object.entries(map).forEach(([id,key])=>$(id).addEventListener("input",e=>{const el=e.currentTarget;prefs[key]=el.type==="checkbox"?el.checked:(["textScale","iconSize","gridGap","columns","lockClockSize","lockPanelOpacity"].includes(key)?Number(el.value):el.value);if(id==="text-scale")$("text-scale-value").textContent=prefs.textScale+"%";if(id==="icon-size")$("icon-size-value").textContent=prefs.iconSize+" px";if(id==="grid-gap")$("grid-gap-value").textContent=prefs.gridGap+" px";if(id==="lock-clock-size")$("lock-clock-size-value").textContent=prefs.lockClockSize+" px";if(id==="lock-panel-opacity")$("lock-panel-opacity-value").textContent=prefs.lockPanelOpacity+"%";apply();save();if(key==="language")renderAll()}));
 function detectMediaType(raw){
  try{const path=new URL(raw,location.href).pathname.toLowerCase();if(/\.(mp4|webm|ogv|mov|m4v|m3u8)$/.test(path))return "video";if(/\.(gif|apng|png|jpe?g|webp|avif|bmp|svg)$/.test(path))return "image"}catch(_){}
  return new Promise(resolve=>{const img=new Image();let settled=false;const done=v=>{if(!settled){settled=true;resolve(v)}};img.onload=()=>done("image");img.onerror=()=>{const v=document.createElement("video");v.preload="metadata";v.onloadedmetadata=()=>done("video");v.onerror=()=>done("image");v.src=raw;setTimeout(()=>done("image"),5000)};img.src=raw;setTimeout(()=>done("image"),5000)});
@@ -191,7 +272,7 @@ $("dynamic-images").addEventListener("change",e=>{
  })
 });
 $("settings-reset").addEventListener("click",()=>{if(wallpaperObjectUrl){URL.revokeObjectURL(wallpaperObjectUrl);wallpaperObjectUrl=""}prefs={...defaults};sync();apply();save();renderAll()});
-function loadApps(){try{if(!window.AuroraAndroid){apps=[];$("status").textContent="Preview mode"}else{apps=JSON.parse(window.AuroraAndroid.getApps()).map(x=>({label:String(x.label||"App"),packageName:String(x.packageName||""),icon:String(x.icon||"")})).filter(x=>x.packageName);$("status").textContent="Apps loaded"}}catch(_){apps=[];$("status").textContent="Could not load apps"}renderAll()}
+function loadApps(){try{if(!window.AuroraAndroid){apps=[];$("status").textContent=prefs.language==="es"?"Modo de vista previa":"Preview mode"}else{apps=JSON.parse(window.AuroraAndroid.getApps()).map(x=>({label:String(x.label||"App"),packageName:String(x.packageName||""),icon:String(x.icon||"")})).filter(x=>x.packageName);$("status").textContent=prefs.language==="es"?"Aplicaciones cargadas":"Apps loaded"}}catch(_){apps=[];$("status").textContent=prefs.language==="es"?"No se pudieron cargar las aplicaciones":"Could not load apps"}renderAll()}
 $("refresh-button").addEventListener("click",loadApps);search.addEventListener("input",()=>{drawerPage=0;renderApps()});
 const launcher=$("launcher");
 launcher.addEventListener("touchstart",e=>{
