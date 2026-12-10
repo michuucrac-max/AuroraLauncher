@@ -76,7 +76,8 @@ const uiTranslations={
 "Widget size":"Tamaño del widget","Small":"Pequeño","Medium":"Mediano","Wide":"Ancho","Appearance":"Apariencia","Glass":"Cristal","Gradient":"Degradado","Solid":"Sólido","Place on screen":"Colocar en pantalla","Main workspace":"Pantalla principal","Main":"Principal","Delete":"Eliminar",
 "Apps you add to this workspace will appear here.":"Las aplicaciones que añadas a este espacio aparecerán aquí.","Add widget":"Añadir widget","Android widget":"Widget de Android","Workspace 2":"Espacio 2",
 "Rendering profile":"Perfil de rendimiento","Adaptive (recommended)":"Adaptativo (recomendado)","Balanced":"Equilibrado","Battery saver":"Ahorro de batería","Visual quality":"Calidad visual",
-"Performance and battery":"Rendimiento y batería","System & security":"Sistema y seguridad","Home screens":"Pantallas de inicio","Personal space":"Espacio personal","Your information, all in one place.":"Tu información, en un solo lugar."
+"Performance and battery":"Rendimiento y batería","System & security":"Sistema y seguridad","Home screens":"Pantallas de inicio","Personal space":"Espacio personal","Your information, all in one place.":"Tu información, en un solo lugar.",
+"Lock screen appearance":"Apariencia de la pantalla de bloqueo","Lock screen background":"Fondo de pantalla de bloqueo","Glass panel opacity":"Opacidad del panel de cristal","Fingerprint authentication uses Android biometric authentication. Your fingerprint data never leaves Android.":"La autenticación biométrica usa Android. Tus datos de huella nunca salen de Android.","Clear search":"Limpiar búsqueda","Aurora locked":"Aurora bloqueado","Close":"Cerrar"
 };
 function translate(){
  const spanish=prefs.language==="es";
@@ -182,19 +183,33 @@ function renderCategories(){
 }
 function renderApps(){
  const q=search.value.trim().toLocaleLowerCase();
- const list=visibleApps().filter(a=>a.label.toLocaleLowerCase().includes(q)).sort((a,b)=>a.label.localeCompare(b.label));
+ const list=visibleApps().filter(a=>a.label.toLocaleLowerCase().includes(q)).sort((a,b)=>prefs.sort==="favorites"?(Number(prefs.favorites.includes(b.packageName))-Number(prefs.favorites.includes(a.packageName))||a.label.localeCompare(b.label)):a.label.localeCompare(b.label));
  $("app-count").textContent=String(list.length);
  const frag=document.createDocumentFragment();
  if(!list.length){const p=document.createElement("p");p.className="empty-state";p.textContent=tr("noApps");frag.append(p)}else list.forEach(a=>frag.append(appButton(a)));
  grid.replaceChildren(frag);requestAnimationFrame(()=>{scheduleIconHydration();translate()});
 }
 function scheduleIconHydration(){
- if(iconHydrationActive||!window.AuroraAndroid?.getAppIcon)return;
- const pending=[];document.querySelectorAll(".app-item[data-package]").forEach(button=>{const pkg=button.dataset.package;if(!pkg)return;if(iconCache.has(pkg)){if(button.querySelector(".app-icon-fallback"))replaceFallbackIcon(button,iconCache.get(pkg));return}if(button.querySelector(".app-icon-fallback")&&!iconQueue.includes(pkg))pending.push(pkg)});
- iconQueue.push(...pending);if(!iconQueue.length)return;iconHydrationActive=true;
- const next=()=>{const pkg=iconQueue.shift();if(!pkg){iconHydrationActive=false;return}let icon="";try{icon=window.AuroraAndroid.getAppIcon(pkg)||""}catch(_){}if(icon){iconCache.set(pkg,icon);apps.forEach(app=>{if(app.packageName===pkg)app.icon=icon});document.querySelectorAll(".app-item[data-package]").forEach(button=>{if(button.dataset.package===pkg)replaceFallbackIcon(button,icon)})}setTimeout(next,42)};
+ if(!window.AuroraAndroid?.getAppIcon)return;
+ const pending=[];
+ document.querySelectorAll(".app-item[data-package]").forEach(button=>{
+  if(!button.closest(".screen.active"))return;
+  const rect=button.getBoundingClientRect();if(rect.bottom<0||rect.top>window.innerHeight)return;
+  const pkg=button.dataset.package;if(!pkg)return;
+  if(iconCache.has(pkg)){const cached=iconCache.get(pkg);if(cached&&button.querySelector(".app-icon-fallback"))replaceFallbackIcon(button,cached);return}
+  if(button.querySelector(".app-icon-fallback")&&!iconQueue.includes(pkg))pending.push(pkg);
+ });
+ iconQueue.push(...pending);if(iconHydrationActive||!iconQueue.length)return;iconHydrationActive=true;
+ const next=()=>{
+  const pkg=iconQueue.shift();if(!pkg){iconHydrationActive=false;return}
+  let icon="";try{icon=window.AuroraAndroid.getAppIcon(pkg)||""}catch(_){}
+  iconCache.set(pkg,icon);
+  if(icon){apps.forEach(app=>{if(app.packageName===pkg)app.icon=icon});document.querySelectorAll(".app-item[data-package]").forEach(button=>{if(button.dataset.package===pkg)replaceFallbackIcon(button,icon)})}
+  setTimeout(next,42);
+ };
  setTimeout(next,180);
 }
+$("drawer-content").addEventListener("scroll",scheduleIconHydration,{passive:true});
 function replaceFallbackIcon(button,src){const p=button.querySelector(".app-icon-fallback");if(!p)return;const img=document.createElement("img");img.className="app-icon";img.alt="";img.loading="lazy";img.src=src;img.onerror=()=>img.replaceWith(fallbackIcon(button.querySelector(".app-name")?.textContent||"App"));p.replaceWith(img)}
 function renderAppPreferences(){
  const host=$("app-preferences");host.replaceChildren();
@@ -318,7 +333,7 @@ function go(screen){
  const order=["apps","home"],direction=order.indexOf(screen)>order.indexOf(active)?"next":"previous";
  active=screen;
  document.querySelectorAll(".screen").forEach(el=>{el.classList.toggle("active",el.dataset.screen===screen);el.dataset.direction=direction});
- if(screen==="apps"){$("drawer-content").scrollTop=0;requestAnimationFrame(syncRail)}
+ if(screen==="apps"){$("drawer-content").scrollTop=0;requestAnimationFrame(()=>{syncRail();scheduleIconHydration()})}
  
  syncRail();
 }
